@@ -2,6 +2,10 @@ import Foundation
 
 /// The site the app opens. Read from the NIRAPADHost key in Info.plist (set it before building).
 enum AppConfig {
+    static let appFlavor: String = {
+        let value = Bundle.main.object(forInfoDictionaryKey: "NIRAPADAppFlavor") as? String ?? "citizen"
+        return value == "field" ? "field" : "citizen"
+    }()
     static let host: String = {
         let value = Bundle.main.object(forInfoDictionaryKey: "NIRAPADHost") as? String ?? ""
         precondition(!value.isEmpty && !value.contains("/") && !value.contains(":") && value.contains("."),

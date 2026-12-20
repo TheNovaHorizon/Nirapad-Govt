@@ -3580,18 +3580,38 @@ export function createApp(opts = {}) {
   function serveAppLinks(res, which) {
     const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' };
     if (which === 'android') {
-      const pkg = process.env.NIRAPAD_ANDROID_PACKAGE || '';
+      const legacyPkg = process.env.NIRAPAD_ANDROID_PACKAGE || '';
+      const fieldPkg = process.env.NIRAPAD_ANDROID_FIELD_PACKAGE || '';
+      const citizenPkg = process.env.NIRAPAD_ANDROID_CITIZEN_PACKAGE || '';
+      const configuredPkgs = fieldPkg || citizenPkg
+        ? [fieldPkg, citizenPkg].filter(Boolean)
+        : (legacyPkg ? [legacyPkg] : []);
       const certs = (process.env.NIRAPAD_ANDROID_SHA256 || '').split(',').map((x) => x.trim().toUpperCase()).filter(Boolean);
-      const okPkg = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(pkg);
+      const uniquePkgs = [...new Set(configuredPkgs)];
+      const okPkgs = uniquePkgs.length > 0 && uniquePkgs.every((pkg) => /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(pkg));
       const okCerts = certs.length > 0 && certs.every((c) => /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(c));
-      if (!okPkg || !okCerts) return sendText(res, 404, 'not found');
-      const body = [{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: pkg, sha256_cert_fingerprints: certs } }];
+      if (!okPkgs || !okCerts) return sendText(res, 404, 'not found');
+      const body = uniquePkgs.map((packageName) => ({
+        relation: ['delegate_permission/common.handle_all_urls'],
+        target: { namespace: 'android_app', package_name: packageName, sha256_cert_fingerprints: certs },
+      }));
       res.writeHead(200, headers);
       return res.end(JSON.stringify(body));
     }
-    const appId = process.env.NIRAPAD_IOS_APP_ID || '';
-    if (!/^[A-Z0-9]{10}\.[a-zA-Z0-9.-]+$/.test(appId)) return sendText(res, 404, 'not found');
-    const body = { webcredentials: { apps: [appId] }, applinks: { details: [{ appID: appId, paths: ['/citizen/*', '/field/*'] }] } };
+    const legacyAppId = process.env.NIRAPAD_IOS_APP_ID || '';
+    const fieldAppId = process.env.NIRAPAD_IOS_FIELD_APP_ID || '';
+    const citizenAppId = process.env.NIRAPAD_IOS_CITIZEN_APP_ID || '';
+    const appIds = fieldAppId || citizenAppId
+      ? [fieldAppId, citizenAppId].filter(Boolean)
+      : (legacyAppId ? [legacyAppId] : []);
+    const uniqueAppIds = [...new Set(appIds)];
+    if (!uniqueAppIds.length || !uniqueAppIds.every((appId) => /^[A-Z0-9]{10}\.[a-zA-Z0-9.-]+$/.test(appId))) {
+      return sendText(res, 404, 'not found');
+    }
+    const body = {
+      webcredentials: { apps: uniqueAppIds },
+      applinks: { details: uniqueAppIds.map((appId) => ({ appID: appId, paths: ['/citizen/*', '/field/*', '/control-room/*'] })) },
+    };
     res.writeHead(200, headers);
     return res.end(JSON.stringify(body));
   }

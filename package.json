@@ -23,7 +23,10 @@
     "dr-drill": "tools/scripts/dr-drill-pg.sh",
     "preflight": "node services/api/preflight.js",
     "audit:dependencies": "npm audit --omit=dev",
-    "release:check": "npm run guard && npm run contracts && npm run audit:dependencies"
+    "release:check": "npm run guard && npm run contracts && npm run audit:dependencies",
+    "android:field": "cd native/android && ./gradlew assembleFieldDebug",
+    "android:citizen": "cd native/android && ./gradlew assembleCitizenDebug",
+    "android:all": "cd native/android && ./gradlew assembleDebug"
   },
   "devDependencies": {
     "axe-core": "4.10.2",

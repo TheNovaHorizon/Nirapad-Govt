@@ -1,0 +1,11 @@
+/target/
+/.env
+/.sqlx/
+/apps/android/.gradle/
+/apps/android/**/build/
+/apps/ios/.build/
+/apps/web-control-centre/node_modules/
+/apps/web-control-centre/dist/
+__pycache__/
+.venv/
+

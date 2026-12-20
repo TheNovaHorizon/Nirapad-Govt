@@ -4,7 +4,14 @@ import SwiftUI
 struct NIRAPADApp: App {
     var body: some Scene {
         WindowGroup {
-            NativeAppPortfolio()
+            switch AppConfig.appFlavor {
+            case "field":
+                NativeFieldApp()
+            case "citizen":
+                NativeCitizenApp()
+            default:
+                NativeCitizenApp()
+            }
         }
     }
 }

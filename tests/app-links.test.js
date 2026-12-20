@@ -10,7 +10,15 @@ const CERT = Array.from({ length: 32 }, (_, i) => (i % 2 ? 'AB' : 'CD')).join(':
 const ENV = { NIRAPAD_ANDROID_PACKAGE: 'in.nirapad.app', NIRAPAD_ANDROID_SHA256: CERT, NIRAPAD_IOS_APP_ID: 'ABCDE12345.in.nirapad.app' };
 
 async function get(env, p) {
-  const keys = ['NIRAPAD_ANDROID_PACKAGE', 'NIRAPAD_ANDROID_SHA256', 'NIRAPAD_IOS_APP_ID'];
+  const keys = [
+    'NIRAPAD_ANDROID_PACKAGE',
+    'NIRAPAD_ANDROID_FIELD_PACKAGE',
+    'NIRAPAD_ANDROID_CITIZEN_PACKAGE',
+    'NIRAPAD_ANDROID_SHA256',
+    'NIRAPAD_IOS_APP_ID',
+    'NIRAPAD_IOS_FIELD_APP_ID',
+    'NIRAPAD_IOS_CITIZEN_APP_ID',
+  ];
   const saved = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
   for (const k of keys) { delete process.env[k]; if (env[k]) process.env[k] = env[k]; }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nirapad-links-'));
@@ -40,11 +48,33 @@ test('the Android link file names the package and its certificate fingerprints',
   assert.deepEqual(entry.target.sha256_cert_fingerprints, [CERT]);
 });
 
+test('the Android link file serves separate Field and Citizen package entries', async () => {
+  const r = await get({
+    NIRAPAD_ANDROID_FIELD_PACKAGE: 'in.nirapad.field',
+    NIRAPAD_ANDROID_CITIZEN_PACKAGE: 'in.nirapad.citizen',
+    NIRAPAD_ANDROID_SHA256: CERT,
+  }, '/.well-known/assetlinks.json');
+  assert.equal(r.status, 200);
+  const entries = await r.json();
+  assert.deepEqual(entries.map((e) => e.target.package_name), ['in.nirapad.field', 'in.nirapad.citizen']);
+});
+
 test('the iOS association file is missing unless the app id is well formed, and lists the app for passkeys', async () => {
   assert.equal((await get({ NIRAPAD_IOS_APP_ID: 'in.nirapad.app' }, '/.well-known/apple-app-site-association')).status, 404);
   const r = await get(ENV, '/.well-known/apple-app-site-association');
   assert.equal(r.status, 200);
   const body = await r.json();
   assert.deepEqual(body.webcredentials.apps, ['ABCDE12345.in.nirapad.app']);
-  assert.deepEqual(body.applinks.details[0].paths, ['/citizen/*', '/field/*']);
+  assert.deepEqual(body.applinks.details[0].paths, ['/citizen/*', '/field/*', '/control-room/*']);
+});
+
+test('the iOS association file can list separate Field and Citizen app IDs', async () => {
+  const r = await get({
+    NIRAPAD_IOS_FIELD_APP_ID: 'ABCDE12345.in.nirapad.field',
+    NIRAPAD_IOS_CITIZEN_APP_ID: 'ABCDE12345.in.nirapad.citizen',
+  }, '/.well-known/apple-app-site-association');
+  assert.equal(r.status, 200);
+  const body = await r.json();
+  assert.deepEqual(body.webcredentials.apps, ['ABCDE12345.in.nirapad.field', 'ABCDE12345.in.nirapad.citizen']);
+  assert.deepEqual(body.applinks.details[0].paths, ['/citizen/*', '/field/*', '/control-room/*']);
 });

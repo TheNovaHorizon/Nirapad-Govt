@@ -27,7 +27,7 @@
             android:screenOrientation="portrait">
             <meta-data
                 android:name="android.support.customtabs.trusted.DEFAULT_URL"
-                android:value="https://${appHost}/citizen/" />
+                android:value="${appStartUrl}" />
             <meta-data
                 android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR"
                 android:resource="@color/nirapad_primary" />

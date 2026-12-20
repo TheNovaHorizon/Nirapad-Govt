@@ -2,11 +2,15 @@
 
 ## Build status
 
-- Android: source, Gradle wrapper, and an installable debug APK were built locally. The APK is at
-  `native/android/app/build/outputs/apk/debug/app-debug.apk`; it uses the placeholder app host until
-  `-PappHost=<real-domain>` is supplied and the real signing key is configured.
-- iOS: SwiftUI source for Field, Citizen, and restricted Operations is present. Xcode is not available in this Linux
-  environment, so an `.ipa` cannot be signed or compiled here.
+- Android: source, Gradle wrapper, and two installable debug APK variants were built locally:
+  - Field: `native/android/app/build/outputs/apk/field/debug/app-field-debug.apk`
+  - Citizen: `native/android/app/build/outputs/apk/citizen/debug/app-citizen-debug.apk`
+  - Field application ID: `in.nirapad.field`; Citizen application ID: `in.nirapad.citizen`.
+  - Operations is restricted to the Field app's `/control-room/` route and remains server-gated.
+  - Both APKs use the placeholder app host until `-PappHost=<real-domain>` is supplied and release signing is configured.
+- iOS: separate SwiftUI source entry views for Citizen and Field are present; restricted Operations is included only
+  in the Field entry view. Set `NIRAPADAppFlavor=field` or `citizen` in the target's `Info.plist`.
+  Xcode is not available in this Linux environment, so `.ipa` binaries cannot be signed or compiled here.
 
 Both apps are thin shells around the live NIRAPAD site. They do not copy the site's code, so a change to the site
 reaches installed apps at once, with no store update. Only the shell itself (icon, app id, permissions) needs a new
@@ -18,16 +22,20 @@ store release.
   the in-app paths. Other links, mail, and links that ask for a new window outside the app open in Safari. Passkeys
   work through Associated Domains (`/.well-known/apple-app-site-association`).
 
-The two apps share one list of in-app paths: `/citizen`, `/field`, `/login`, `/shared`, `/api`. The Android manifest
+The apps share the in-app paths `/citizen`, `/field`, `/control-room`, `/login`, `/shared`, `/api`. The Android manifest
 and `AppConfig.swift` must agree. `tests/native-shell.test.js` fails if they do not.
 
 ## 1. Set the site and the app identifiers on the server
 
 | Variable | Example | Used for |
 |---|---|---|
-| `NIRAPAD_ANDROID_PACKAGE` | `in.nirapad.app` | Android package name |
+| `NIRAPAD_ANDROID_FIELD_PACKAGE` | `in.nirapad.field` | Field Android package name |
+| `NIRAPAD_ANDROID_CITIZEN_PACKAGE` | `in.nirapad.citizen` | Citizen Android package name |
+| `NIRAPAD_ANDROID_PACKAGE` | `in.nirapad.field` | Legacy single-package override; kept for compatibility |
 | `NIRAPAD_ANDROID_SHA256` | `AA:BB:...` (32 pairs, comma-separated for several keys) | Signing certificate(s) (see step 2.4) |
-| `NIRAPAD_IOS_APP_ID` | `ABCDE12345.in.nirapad.app` | Apple Team ID + bundle identifier |
+| `NIRAPAD_IOS_APP_ID` | `ABCDE12345.in.nirapad.app` | Legacy single iOS app ID |
+| `NIRAPAD_IOS_FIELD_APP_ID` | `ABCDE12345.in.nirapad.field` | Field iOS bundle app ID |
+| `NIRAPAD_IOS_CITIZEN_APP_ID` | `ABCDE12345.in.nirapad.citizen` | Citizen iOS bundle app ID |
 
 After deploying, check:
 - `https://<host>/.well-known/assetlinks.json` returns JSON listing the package and fingerprint.

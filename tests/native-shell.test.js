@@ -80,8 +80,8 @@ test('the native portfolios expose Field, Citizen and restricted Operations entr
   assert.match(android, /R\.string\.citizen_app/);
   assert.match(android, /R\.string\.operations_app/);
   const ios = read('ios/NIRAPAD/NativeAppPortfolio.swift');
-  assert.match(ios, /NIRAPAD Field/);
-  assert.match(ios, /NIRAPAD Citizen/);
+  assert.match(ios, /struct NativeCitizenApp/);
+  assert.match(ios, /struct NativeFieldApp/);
   assert.match(ios, /NIRAPAD Operations/);
 });
 
@@ -109,7 +109,10 @@ test('the Android app has its launcher source, wired to the manifest and to the 
   const manifest = read('android/app/src/main/AndroidManifest.xml');
   assert.match(manifest, /android:name="\.NirapadLauncherActivity"/, 'the manifest declares this activity');
   const gradle = read('android/app/build.gradle.kts');
-  assert.match(gradle, /buildConfigField\("String", "APP_START_URL", "\\"https:\/\/\$appHost\/citizen\/\\""\)/, 'the start address is generated from appHost');
+  assert.match(gradle, /create\("field"\)/, 'the Field APK is a product flavor');
+  assert.match(gradle, /create\("citizen"\)/, 'the Citizen APK is a product flavor');
+  assert.match(gradle, /applicationId = "in\.nirapad\.field"/, 'Field has a separate application ID');
+  assert.match(gradle, /applicationId = "in\.nirapad\.citizen"/, 'Citizen has a separate application ID');
   assert.match(gradle, /buildFeatures \{\s*buildConfig = true/, 'build config is generated');
   assert.match(gradle, /id\("org\.jetbrains\.kotlin\.android"\)/, 'the Kotlin plugin is applied');
   assert.match(read('android/build.gradle.kts'), /org\.jetbrains\.kotlin\.android"\) version "2\.0\.21" apply false/, 'the Kotlin plugin version is declared at the root');

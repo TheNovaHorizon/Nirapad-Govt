@@ -6,6 +6,8 @@
 <dict>
     <key>NIRAPADHost</key>
     <string>REPLACE_WITH_NIRAPAD_HOST</string>
+    <key>NIRAPADAppFlavor</key>
+    <string>citizen</string>
     <key>NSAppTransportSecurity</key>
     <dict>
         <key>NSAllowsArbitraryLoads</key>

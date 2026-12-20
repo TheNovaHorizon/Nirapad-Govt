@@ -33,14 +33,29 @@ android {
     }
 
     defaultConfig {
-        applicationId = "in.nirapad.app"
         minSdk = 24
         targetSdk = 36
         versionCode = 1
         versionName = "1.0.0"
         manifestPlaceholders["appHost"] = appHost
-        // The start address the launcher opens. Generated from appHost, so the two can never disagree.
-        buildConfigField("String", "APP_START_URL", "\"https://$appHost/citizen/\"")
+    }
+
+    flavorDimensions += "audience"
+    productFlavors {
+        create("field") {
+            dimension = "audience"
+            applicationId = "in.nirapad.field"
+            resValue("string", "app_name", "NIRAPAD Field")
+            manifestPlaceholders["appStartUrl"] = "https://$appHost/field/"
+            buildConfigField("String", "APP_START_URL", "\"https://$appHost/field/\"")
+        }
+        create("citizen") {
+            dimension = "audience"
+            applicationId = "in.nirapad.citizen"
+            resValue("string", "app_name", "NIRAPAD Citizen")
+            manifestPlaceholders["appStartUrl"] = "https://$appHost/citizen/"
+            buildConfigField("String", "APP_START_URL", "\"https://$appHost/citizen/\"")
+        }
     }
 
     // Release signing for CI: set all four variables. Without them, bundleRelease is unsigned and Android Studio's
