@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- HTTPS only. No cleartext traffic and no user-added certificate authorities. -->
+    <!-- HTTPS only. No cleartext traffic and no user-added certificate authorities.
+         Certificate transparency and server authentication stay entirely in Android. -->
     <base-config cleartextTrafficPermitted="false">
         <trust-anchors>
             <certificates src="system" />

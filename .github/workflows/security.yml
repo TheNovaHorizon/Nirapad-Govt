@@ -27,6 +27,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run audit:dependencies
+      - run: npm run release:check
+      - name: Build release image
+        run: docker build --build-arg GIT_COMMIT=$GITHUB_SHA --build-arg BUILD_VERSION=$GITHUB_SHA -t nirapad:${{ github.sha }} -f infra/docker/Dockerfile .
+      - name: Scan release image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: nirapad:${{ github.sha }}
       - name: Trivy filesystem scan (no critical or high)
         uses: aquasecurity/trivy-action@0.28.0
         with:

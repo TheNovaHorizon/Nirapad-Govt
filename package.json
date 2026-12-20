@@ -21,7 +21,9 @@
     "load": "node tools/scripts/load-test.js --requests 3000 --concurrency 40",
     "soak": "node tools/scripts/load-test.js --requests 500 --concurrency 40 --soak-seconds 600",
     "dr-drill": "tools/scripts/dr-drill-pg.sh",
-    "preflight": "node services/api/preflight.js"
+    "preflight": "node services/api/preflight.js",
+    "audit:dependencies": "npm audit --omit=dev",
+    "release:check": "npm run guard && npm run contracts && npm run audit:dependencies"
   },
   "devDependencies": {
     "axe-core": "4.10.2",

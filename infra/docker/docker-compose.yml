@@ -27,6 +27,7 @@ services:
         condition: service_healthy
     environment:
       PORT: "8080"
+      NODE_ENV: development
       NIRAPAD_ADMIN_EMAIL: ${NIRAPAD_ADMIN_EMAIL:-admin@nirapad.local}
       NIRAPAD_ADMIN_PASSWORD: ${NIRAPAD_ADMIN_PASSWORD:?set NIRAPAD_ADMIN_PASSWORD}
       NIRAPAD_METRICS_TOKEN: ${NIRAPAD_METRICS_TOKEN:-}

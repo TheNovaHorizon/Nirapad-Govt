@@ -10,6 +10,10 @@
     <dict>
         <key>NSAllowsArbitraryLoads</key>
         <false/>
+        <key>NSAllowsArbitraryLoadsInWebContent</key>
+        <false/>
+        <key>NSAllowsLocalNetworking</key>
+        <false/>
     </dict>
     <key>UIRequiresFullScreen</key>
     <false/>

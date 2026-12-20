@@ -274,6 +274,23 @@ function renderMap(list) {
     g.addEventListener('click', open);
     g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
   });
+  const unitList = document.createElement('ul');
+  unitList.className = 'unit-list';
+  unitList.setAttribute('aria-label', t('map.list', 'Units on the map'));
+  for (const u of pts) {
+    const li = document.createElement('li');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = `${u.name}: ${levelWord(u.level)}`;
+    btn.dataset.unit = u.unit_id;
+    btn.addEventListener('click', () => {
+      selected = u.unit_id;
+      showDetail(selected).catch(showErr);
+    });
+    li.appendChild(btn);
+    unitList.appendChild(li);
+  }
+  host.appendChild(unitList);
 }
 
 // Officer feedback on the Phase 0 views. Stored and audited.

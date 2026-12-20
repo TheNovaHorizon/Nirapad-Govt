@@ -11,6 +11,9 @@ import { codeAt } from '../services/api/mfa.js';
 
 const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';
 const PW = 'browser-smoke-pass-1';
+process.env.NIRAPAD_PUBLIC_ORIGIN ||= 'http://localhost';
+process.env.NIRAPAD_RP_ID ||= 'localhost';
+process.env.NIRAPAD_PASSKEY_ATTESTATION = 'none';
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nirapad-browser-'));
 const app = createApp({ dataFile: path.join(dataDir, 'd.json'), adminPassword: PW, adminEmail: 'admin@smoke.local', log: () => {} });
 await new Promise((r) => app.server.listen(0, '127.0.0.1', r));

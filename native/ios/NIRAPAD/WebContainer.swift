@@ -12,10 +12,21 @@ struct WebContainer: UIViewRepresentable {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .default()        // the session cookie persists across launches, as in the browser
         config.allowsInlineMediaPlayback = false
+        config.preferences.javaScriptEnabled = true
+        config.preferences.javaScriptCanOpenWindowsAutomatically = false
+        config.mediaTypesRequiringUserActionForPlayback = .all
+        config.allowsAirPlayForMediaPlayback = false
         let view = WKWebView(frame: .zero, configuration: config)
         view.navigationDelegate = context.coordinator
         view.uiDelegate = context.coordinator
         view.allowsBackForwardNavigationGestures = true
+        view.allowsLinkPreview = false
+        if #available(iOS 16.4, *) {
+            view.isInspectable = false
+        }
+        view.scrollView.contentInsetAdjustmentBehavior = .never
+        view.backgroundColor = .systemBackground
+        view.scrollView.backgroundColor = .systemBackground
         view.load(URLRequest(url: AppConfig.startURL))
         return view
     }

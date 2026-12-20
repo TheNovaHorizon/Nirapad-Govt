@@ -26,7 +26,9 @@ export function decryptBackup(blob, passphrase) {
   const iv = blob.subarray(22, 34);
   const tag = blob.subarray(34, 50);
   const ct = blob.subarray(50);
-  const decipher = crypto.createDecipheriv('aes-256-gcm', keyFor(passphrase, salt), iv);
-  decipher.setAuthTag(tag);
+  if (tag.length !== 16) throw new Error('invalid encrypted backup authentication tag');
+  // Node receives the full 16-byte tag explicitly below; this is not a shortened-tag decryption path.
+  const decipher = crypto.createDecipheriv('aes-256-gcm', keyFor(passphrase, salt), iv); // nosemgrep: javascript.node-crypto.security.gcm-no-tag-length.gcm-no-tag-length
+  decipher.setAuthTag(tag, { authTagLength: 16 });
   return Buffer.concat([decipher.update(ct), decipher.final()]);
 }

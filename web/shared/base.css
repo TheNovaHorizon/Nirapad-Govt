@@ -201,6 +201,9 @@ svg.spark { width: 100%; height: 160px; display: block; }
 .map .mk:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
 .map .mk-label { font-size: 12px; fill: var(--c-text); }
 .map .mk-icon { font-size: 13px; fill: #000; font-weight: 700; }
+.unit-list { list-style: none; padding: 0; margin: var(--space-3) 0 0; }
+.unit-list li { margin: 0 0 var(--space-1); }
+.unit-list button { min-height: 44px; min-width: 44px; }
 
 /* Form and guide helpers */
 .span-all { grid-column: 1 / -1; }

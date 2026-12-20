@@ -31,13 +31,24 @@ enum AppConfig {
         <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'">
         <title>NIRAPAD</title>
+        <style>
+          :root { color-scheme: light dark; }
+          body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; font-family: -apple-system, system-ui, sans-serif; background: #0B1220; color: #F8FAFC; }
+          main { max-width: 480px; text-align: center; }
+          h1 { margin: 0 0 12px; font-size: 28px; }
+          p { line-height: 1.6; }
+          a { display: inline-block; min-height: 44px; padding: 11px 18px; margin-top: 8px; border-radius: 8px; background: #2563EB; color: #FFFFFF; font-weight: 700; text-decoration: none; }
+        </style>
         </head>
-        <body style="font-family: -apple-system, system-ui, sans-serif; padding: 24px; color: #0B1220;">
-        <h1>NIRAPAD is unavailable</h1>
-        <p>The app cannot reach NIRAPAD right now. Check your connection and try again.</p>
-        <p>NIRAPAD अभी उपलब्ध नहीं है। अपना कनेक्शन जांचें और फिर से कोशिश करें।</p>
-        <p><a href="\(startURL.absoluteString)">Try again · फिर से कोशिश करें</a></p>
+        <body>
+        <main role="alert" aria-live="assertive">
+          <h1>NIRAPAD is unavailable</h1>
+          <p>The app cannot reach NIRAPAD right now. Check your connection and try again.</p>
+          <p lang="hi">NIRAPAD अभी उपलब्ध नहीं है। अपना कनेक्शन जांचें और फिर से कोशिश करें।</p>
+          <p><a href="\(startURL.absoluteString)">Try again · फिर से कोशिश करें</a></p>
+        </main>
         </body>
         </html>
         """

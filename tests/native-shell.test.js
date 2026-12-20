@@ -56,6 +56,24 @@ test('iOS privacy manifest and export declaration are present', () => {
   assert.match(read('ios/NIRAPAD/Info.plist.keys.xml'), /ITSAppUsesNonExemptEncryption/);
 });
 
+test('native shells use secure browser configuration and do not permit arbitrary network or debug content', () => {
+  const android = read('android/app/src/main/AndroidManifest.xml');
+  assert.match(android, /android:usesCleartextTraffic="false"/);
+  assert.match(android, /android:allowBackup="false"/);
+  assert.match(android, /android:enableOnBackInvokedCallback="true"/);
+  const androidNetwork = read('android/app/src/main/res/xml/network_security_config.xml');
+  assert.match(androidNetwork, /cleartextTrafficPermitted="false"/);
+  assert.doesNotMatch(androidNetwork, /certificates src="user"/);
+
+  const ios = read('ios/NIRAPAD/WebContainer.swift');
+  assert.match(ios, /javaScriptCanOpenWindowsAutomatically = false/);
+  assert.match(ios, /allowsLinkPreview = false/);
+  assert.match(ios, /isInspectable = false/);
+  const iosKeys = read('ios/NIRAPAD/Info.plist.keys.xml');
+  assert.match(iosKeys, /NSAllowsArbitraryLoadsInWebContent<\/key>\s*<false\/>/);
+  assert.match(iosKeys, /NSAllowsLocalNetworking<\/key>\s*<false\/>/);
+});
+
 test('every native XML and plist file is well formed', { skip: spawnSync('xmllint', ['--version']).status !== 0 && 'xmllint is not installed' }, () => {
   const files = [];
   (function walk(d) {

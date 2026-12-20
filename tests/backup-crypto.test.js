@@ -24,3 +24,9 @@ test('a short passphrase is refused, and a file without the NIRAPAD header is no
   assert.throws(() => encryptBackup(Buffer.from('x'), 'short'), /at least 20/);
   assert.throws(() => decryptBackup(Buffer.from('plain sqlite bytes that are long enough to test the header check'), PASS), /not an encrypted/);
 });
+
+test('a shortened authentication tag is refused', () => {
+  const blob = encryptBackup(Buffer.from('state'), PASS);
+  const shortenedTag = Buffer.concat([blob.subarray(0, 34), blob.subarray(34, 49), blob.subarray(50)]);
+  assert.throws(() => decryptBackup(shortenedTag, PASS), /not an encrypted|Unsupported authentication tag length|authenticate/);
+});

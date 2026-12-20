@@ -13,7 +13,6 @@
 //   startedAt / finishedAt              — wall-clock bounds of the job (also on the job record)
 
 import { readFileSync } from 'node:fs';
-import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -22,15 +21,16 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 let cachedCommit = undefined;
 let cachedPlatformVersion = undefined;
 
-/** Best-effort git commit of the running tree. Cached for the process lifetime. Returns null when git is unavailable. */
+/** Deployment commit of the running build. Local source builds do not claim a deployment commit. */
 export function codeCommit() {
   if (cachedCommit !== undefined) return cachedCommit;
-  try {
-    const out = execSync('git rev-parse --short HEAD', { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'], timeout: 2000 });
-    cachedCommit = String(out).trim() || null;
-  } catch {
-    cachedCommit = null;
-  }
+  const commit = process.env.NIRAPAD_CODE_COMMIT
+    ?? process.env.RENDER_GIT_COMMIT
+    ?? process.env.GITHUB_SHA
+    ?? null;
+  cachedCommit = typeof commit === 'string' && /^[0-9a-f]{7,64}$/i.test(commit.trim())
+    ? commit.trim()
+    : null;
   return cachedCommit;
 }
 

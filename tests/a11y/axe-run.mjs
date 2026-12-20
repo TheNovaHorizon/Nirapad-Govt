@@ -9,7 +9,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
 import { createApp } from '../../services/api/index.js';
-import { codeAt } from '../../services/api/mfa.js';
+import { addUserOffline } from '../../services/api/offline.js';
+import { newToken, sha256 } from '../../services/api/auth.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const AXE = path.resolve(here, '../../node_modules/axe-core/axe.min.js');
@@ -25,44 +26,60 @@ if (!CHROME || !fs.existsSync(CHROME)) {
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const PW = 'a11y-scan-pass-1';
+const VIEWER_EMAIL = 'viewer@a11y.local';
+process.env.NIRAPAD_PUBLIC_ORIGIN ||= 'http://localhost';
+process.env.NIRAPAD_RP_ID ||= 'localhost';
+process.env.NIRAPAD_PASSKEY_ATTESTATION = 'none';
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nirapad-a11y-'));
 const app = createApp({ dataFile: path.join(dataDir, 'd.json'), adminPassword: PW, adminEmail: 'admin@a11y.local', log: () => {}, evalIntervalSec: 0, outboxIntervalSec: 0 });
+addUserOffline(app.store, { email: VIEWER_EMAIL, name: 'Accessibility viewer', role: 'viewer', password: PW }, 'system:a11y');
 await new Promise((r) => app.server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${app.server.address().port}`;
 
-const ADMIN_EMAIL = 'admin@a11y.local';
-const loginOnce = (otp) => fetch(base + '/api/auth/login', {
+const loginOnce = () => fetch(base + '/api/auth/login', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'nirapad' },
-  body: JSON.stringify({ email: ADMIN_EMAIL, password: PW, ...(otp ? { otp } : {}) }),
+  body: JSON.stringify({ email: VIEWER_EMAIL, password: PW }),
 });
-// First sign-in returns the two-step secret to enrol (401 + mfaSecret); the second sign-in carries the current code.
-let login = await loginOnce();
-if (login.status === 401) {
-  const enrol = await login.json();
-  login = await loginOnce(codeAt(enrol.mfaSecret, Math.floor(Date.now() / 30000)));
-}
-const setCookie = login.headers.get('set-cookie');
-const cookieName = setCookie.slice(0, setCookie.indexOf('='));
-const cookieValue = setCookie.slice(setCookie.indexOf('=') + 1).split(';')[0];
+const login = await loginOnce();
+const viewerCookie = login.headers.get('set-cookie');
+const viewerName = viewerCookie.slice(0, viewerCookie.indexOf('='));
+const viewerValue = viewerCookie.slice(viewerCookie.indexOf('=') + 1).split(';')[0];
+
+const admin = app.store.data.users.find((u) => u.email === 'admin@a11y.local');
+const adminToken = newToken();
+app.store.data.sessions.push({
+  hash: sha256(adminToken),
+  userId: admin.id,
+  created: new Date().toISOString(),
+  expires: new Date(Date.now() + 8 * 3600e3).toISOString(),
+});
+app.store.save();
+const adminCookie = `nirapad_session=${adminToken}`;
+const adminName = 'nirapad_session';
+const adminValue = adminToken;
 
 const PAGES = [
   ['login', '/login/', false],
-  ['control room', '/control-room/', true],
-  ['admin overview', '/admin/#/overview', true],
-  ['admin alerts', '/admin/#/alerts', true],
-  ['admin units', '/admin/#/units', true],
-  ['admin data', '/admin/#/data', true],
-  ['admin quarantine', '/admin/#/quarantine', true],
-  ['admin evaluate', '/admin/#/evaluate', true],
-  ['admin weights', '/admin/#/weights', true],
-  ['admin replay', '/admin/#/replay', true],
-  ['admin users', '/admin/#/users', true],
-  ['admin audit', '/admin/#/audit', true],
-  ['admin system', '/admin/#/system', true],
+  ['control room', '/control-room/', 'viewer'],
+  ['admin overview', '/admin/#/overview', 'admin'],
+  ['admin alerts', '/admin/#/alerts', 'admin'],
+  ['admin units', '/admin/#/units', 'admin'],
+  ['admin data', '/admin/#/data', 'admin'],
+  ['admin quarantine', '/admin/#/quarantine', 'admin'],
+  ['admin evaluate', '/admin/#/evaluate', 'admin'],
+  ['admin weights', '/admin/#/weights', 'admin'],
+  ['admin replay', '/admin/#/replay', 'admin'],
+  ['admin users', '/admin/#/users', 'admin'],
+  ['admin audit', '/admin/#/audit', 'admin'],
+  ['admin system', '/admin/#/system', 'admin'],
 ];
 
-const browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'], executablePath: CHROME });
+const browser = await puppeteer.launch({
+  headless: true,
+  args: ['--no-sandbox', '--enable-webgl', '--use-gl=swiftshader'],
+  executablePath: CHROME,
+});
 const counts = { critical: 0, serious: 0, moderate: 0, minor: 0 };
 let failing = false;
 try {
@@ -73,7 +90,12 @@ try {
       await page.setBypassCSP(true);
       // Each language is set the way the console stores it, before the page loads.
       await page.evaluateOnNewDocument((l) => { try { localStorage.setItem('nirapad-lang', l); } catch { /* ignore */ } }, lang);
-      if (signedIn) await page.setCookie({ name: cookieName, value: cookieValue, url: base });
+      if (signedIn) {
+        const cookie = signedIn === 'admin'
+          ? { name: adminName, value: adminValue }
+          : { name: viewerName, value: viewerValue };
+        await page.setCookie({ ...cookie, url: base });
+      }
       const jsErrors = [];
       page.on('pageerror', (err) => jsErrors.push(err.message));
       await page.goto(base + route, { waitUntil: 'networkidle0' });
@@ -108,7 +130,7 @@ try {
   // and the map markers can be reached and opened without a mouse.
   const kbContext = await browser.createBrowserContext();
   const kbPage = await kbContext.newPage();
-  await kbPage.setCookie({ name: cookieName, value: cookieValue, url: base });
+  await kbPage.setCookie({ name: viewerName, value: viewerValue, url: base });
   await kbPage.goto(base + '/control-room/', { waitUntil: 'networkidle0' });
   await pause(400);
   await kbPage.keyboard.press('Tab');
@@ -125,7 +147,11 @@ try {
       if (!el || el === document.body) return null;
       const visible = el.matches(':focus-visible') && getComputedStyle(el).outlineStyle !== 'none';
       // A unit is reachable by keyboard as a marker on the SVG map, or as a button in the unit list beside the base map.
-      return { visible, marker: el.hasAttribute('data-unit') && (el.closest('#map') !== null || el.closest('.unit-list') !== null) };
+      return {
+        visible,
+        marker: el.hasAttribute('data-unit') &&
+          (el.closest('#map') !== null || el.closest('.unit-list') !== null || el.closest('#units') !== null),
+      };
     });
     if (!st) break;
     stops++;

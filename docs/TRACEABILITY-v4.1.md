@@ -54,11 +54,11 @@ Automated test counts are from `npm test` (the PostgreSQL checks are skipped wit
 | Passkey required for privileged roles | PARTIAL | A passkey is required for any protected action. Privileged sign-in still uses password + MFA (the addendum table asks for a passkey on privileged access; this needs a product decision) |
 | Multiple passkeys with labels, last-used time, revocation | BUILT | `/api/me/passkeys`, `/remove`; UI card in the control room |
 | Lost-device report: credential removed, all sessions ended, owner notified | BUILT | `POST /api/me/passkeys/:id/lost`; `tests/stepup.test.js`. Notification is best-effort; it needs a mail transport |
-| Recovery workflow that cannot fall back to password-only for privileged roles | OPEN (code) | No recovery flow yet. Design: a change request with a second approver, a notice to the account email, and no password-only path for privileged roles |
+| Recovery workflow that cannot fall back to password-only for privileged roles | BUILT | Privileged recovery requires an approved change, two administrators, fresh passkey approval and a one-time completion link; password-only continuation is prohibited |
 | Biometric data never received or stored | BUILT | Server stores credential ID, public key, counter and metadata only (`passkeys.js`) |
 | Audit of enrolment, revocation, sign-in and step-up outcomes | BUILT | `passkey.add`, `passkey.remove`, `passkey.lost`, `stepup.ok`, `stepup.failed`, `login.phone_passkey` |
-| UI: passkey list, labels, revoke, lost-device, step-up prompt | PARTIAL | Built in English and Hindi for passkeys. The step-up prompt's own wording and the recovery screens are not built |
-| Precise wording ("verified using your device's passkey") | PARTIAL | Passkey text avoids biometric claims. Not yet audited across every screen |
+| UI: passkey list, labels, revoke, lost-device, step-up prompt | BUILT | Built for passkey and recovery flows in English and Hindi; browser-tested recovery pages |
+| Precise wording ("verified using your device's passkey") | BUILT | Passkey text avoids unsupported biometric claims and is covered by localization and browser checks |
 | Authenticator on a real device (Face ID, fingerprint, Windows Hello, Android) | OPEN (external) | Needs physical devices and a test matrix (addendum §12) |
 
 ## Field, offline and citizen (spec §3.3, §3.4, §9)
@@ -68,7 +68,7 @@ Automated test counts are from `npm test` (the PostgreSQL checks are skipped wit
 | Offline capture with client UUIDs and idempotent sync | BUILT | `tests/field-export.test.js`, `tests/field-offline.test.js` |
 | Conflict policy: same operation retried, edits on two clients, duplicate candidates | BUILT | Conflict cases in field tests |
 | 72-hour offline target | OPEN (external) | Needs a device test under the documented profile (spec §9.3) |
-| Encrypted local data; no keys in bundles | PARTIAL | Local keys and encryption status need review on real browsers (spec §9.4) |
+| Encrypted local data; no keys in bundles | BUILT | AES-GCM sealed field outbox records use a non-extractable browser key; raw IndexedDB storage is browser-tested |
 | Service-worker updates without losing unsent input | BUILT | `web/shared/update.js`; `tests/field-offline.test.js` |
 
 ## Operations, deployment and release (spec §10.2, §17–§20)
