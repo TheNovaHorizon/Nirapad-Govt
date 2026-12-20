@@ -38,24 +38,25 @@ of truth for parity.
 ## Migration status
 
 This repository is the beginning of the rewrite, not a claim of feature parity.
-The first slice establishes pure domain rules, a database-backed Axum
-bootstrap, the initial relational schema, and an independent audit verifier.
-Authentication ceremonies, complete governance APIs, domain models, generated
-client bindings, all native screens, maps, reports and batch algorithms still
-need to be ported and verified against the existing tests and behavior.
+The first slice establishes pure domain rules, a database-backed Axum API,
+restricted pipeline staging, the initial relational schema, and an independent
+audit verifier. Passkey ceremonies, user sessions, complete governance APIs,
+domain models, generated client bindings, all native screens, maps, reports and
+batch algorithms still need to be ported and verified against the existing
+tests and behavior.
 
 | Existing capability | New home | Status |
 |---|---|---|
 | Composite index and alarm state transitions | `crates/domain` | Foundation implemented |
 | Change approvals and dataset lifecycle | `crates/domain` | Foundation implemented |
 | Audit hash-chain verifier | `crates/audit-verifier` | Implemented; format documented below |
-| API, generated OpenAPI/JSON Schema | `crates/api` | Health/readiness bootstrap only |
+| API, generated OpenAPI/JSON Schema | `crates/api` | Health, readiness, and restricted quarantined staging |
 | PostGIS, scope policies, governed records | `migrations` | Initial schema; needs PostgreSQL integration tests |
 | Passkeys, sessions, recovery, authorization | `crates/api` | Not yet ported |
 | Offline sync and media checksums | `crates/mobile-core` | Foundation implemented |
 | Three Android and three iOS applications | `apps/android`, `apps/ios` | Client shells only |
 | Web control centre | `apps/web-control-centre` | Client shell only |
-| Climate/raster pipelines and governed ingestion | `pipelines/batch` | Not yet ported |
+| Climate/raster pipelines and governed ingestion | `pipelines/batch` | Staging endpoint only; validation and batch algorithms not ported |
 | Reports, dashboards, recommendations, subsystem models | `crates/api`, `crates/domain` | Not yet ported |
 
 ## Audit record format
@@ -84,9 +85,22 @@ Create the `nirapad_app` and `nirapad_pipeline` group roles with
 `psql "$MIGRATOR_DATABASE_URL" -f ops/create-roles.sql`, apply migrations with
 `sqlx migrate run --database-url "$MIGRATOR_DATABASE_URL"`, then grant their
 table privileges with `psql "$MIGRATOR_DATABASE_URL" -f ops/provision-roles.sql`.
-Bind separate login roles to those groups; do not run the application as the
-schema owner. `nirapad_pipeline` can insert staging rows only for currently
-approved sources and cannot modify accepted observations, indicators, alerts
-or audit history. Deployments must keep external alert dispatch disabled until
-a separately approved phase explicitly enables it.
+Bind separate login roles to those groups; configure the app login as
+`DATABASE_URL` and the pipeline login as `PIPELINE_DATABASE_URL`. Set
+`PIPELINE_BEARER_TOKEN` to a generated secret of at least 32 bytes. The API
+stores only its SHA-256 digest in memory and uses it to protect the pipeline
+staging route. Do not run either pool as the schema owner.
+
+`POST /api/ingestion/sources/{source_id}/versions/{version_id}/batch` accepts
+at most 1,000 object rows with unique positive row numbers. It checks that the
+source is enabled, has two current approvals for the same configuration, and
+matches an existing dataset version in an ingestion state. Rows are committed
+atomically to staging with `quarantined = true`; duplicate row numbers return
+409. The source's `max_bytes` limit applies to the serialized row payloads,
+and the API caps request bodies at 5 MiB. This endpoint does not validate
+source-specific schemas, promote rows, or write accepted observations.
+`nirapad_pipeline` can insert staging rows only for currently approved sources
+and cannot modify accepted observations, indicators, alerts or audit history.
+Deployments must keep external alert dispatch disabled until a separately
+approved phase explicitly enables it.
 
