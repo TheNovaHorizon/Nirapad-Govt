@@ -1,0 +1,4 @@
+{
+  "_comment": "Scheduled ingestion is OFF by default. No source is approved in this file. A source runs only when it is listed here, enabled, and approved by two distinct people. See docs/INGESTION.md.",
+  "sources": []
+}

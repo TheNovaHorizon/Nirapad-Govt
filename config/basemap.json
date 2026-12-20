@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "pmtiles_url": null,
+  "geojson_url": "/shared/basemap/land-110m.geojson",
+  "attribution": "Natural Earth (public domain), via world-atlas 2.0.2",
+  "layers": [],
+  "licence_note": "Base layer: Natural Earth 1:110m land outline (public domain), shipped in web/shared/basemap/ with its provenance in SOURCE.md. It is a coarse outline, not a street map. A licensed PMTiles basemap still needs a supplied file, a recorded licence and Range-request hosting before it is used."
+}

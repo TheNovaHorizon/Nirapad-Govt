@@ -1,0 +1,7 @@
+unit_id,name,kind,district,watch_m,warning_m,emergency_m,population,lat,lon,data_class
+reach-s01,Synthetic reach S-01,reach,pilot-varanasi,70.5,71.2,71.8,,0.12,0.1,synthetic
+reach-s02,Synthetic reach S-02,reach,pilot-varanasi,69.8,70.6,71.2,,0.1,0.14,synthetic
+ward-w1,Synthetic ward W1,ward,pilot-varanasi,,,,42000,0.14,0.12,synthetic
+ward-w2,Synthetic ward W2,ward,pilot-varanasi,,,,31000,0.13,0.16,synthetic
+ward-w3,Synthetic ward W3,ward,pilot-varanasi,,,,27000,0.11,0.17,synthetic
+ward-w4,Synthetic ward W4,ward,pilot-varanasi,,,,18000,0.09,0.13,synthetic

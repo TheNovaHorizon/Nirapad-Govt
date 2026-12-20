@@ -1,0 +1,67 @@
+/* GENERATED from design-system/tokens/tokens.json. Do not edit by hand. */
+:root {
+  --c-bg: #0B1220;
+  --c-surface: #111B2E;
+  --c-surface-2: #17233A;
+  --c-border: #23324F;
+  --c-text: #E6EDF7;
+  --c-text-muted: #9AAAC4;
+  --c-accent: #56B4E9;
+  --c-focus: #F0E442;
+  --c-ok: #009E73;
+  --c-info: #3B92C4;
+  --c-control: #636D82;
+  --c-on-accent: #000000;
+  --c-warn: #E69F00;
+  --c-danger: #F28A4F;
+  --c-on-danger: #000000;
+  --c-level-normal: #009E73;
+  --c-level-watch: #F0E442;
+  --c-level-warning: #E69F00;
+  --c-level-emergency: #F28A4F;
+  --c-shadow-banner: #0072B2;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', 'Noto Sans', 'Noto Sans Devanagari', sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+  --size-xs: 12px;
+  --size-sm: 13px;
+  --size-md: 15px;
+  --size-lg: 18px;
+  --size-xl: 24px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --elev-1: 0 1px 2px rgba(0,0,0,.3);
+  --elev-2: 0 6px 18px rgba(0,0,0,.35);
+  --motion-fast: 120ms ease;
+  --motion-base: 200ms ease;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --c-bg: #F4F7FB;
+  --c-surface: #FFFFFF;
+  --c-surface-2: #EAF0F8;
+  --c-border: #C9D5E6;
+  --c-text: #0E1726;
+  --c-text-muted: #4B5A73;
+  --c-accent: #0072B2;
+  --c-focus: #0E1726;
+  --c-ok: #006E52;
+  --c-info: #0072B2;
+  --c-control: #838A95;
+  --c-on-accent: #FFFFFF;
+  --c-warn: #8A5A00;
+  --c-danger: #A34300;
+  --c-on-danger: #FFFFFF;
+  --c-level-normal: #006E52;
+  --c-level-watch: #7A6A00;
+  --c-level-warning: #8A5A00;
+  --c-level-emergency: #A34300;
+  --c-shadow-banner: #0072B2;
+  color-scheme: light;
+}

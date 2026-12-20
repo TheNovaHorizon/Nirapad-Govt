@@ -1,0 +1,32 @@
+{
+  "_note": "DEMO PROTOCOL. Thresholds, dwell times and approval rules are placeholders until the district and state approve an alert protocol (architecture section 18.3). Shadow mode only.",
+  "defaultThresholds": { "WATCH": 70.5, "WARNING": 71.2, "EMERGENCY": 71.8 },
+  "hysteresisM": 0.1,
+  "dwellUpMinutes": 60,
+  "dwellDownMinutes": 180,
+  "freshnessMinutes": 120,
+  "approvals": { "WATCH": false, "WARNING": true, "EMERGENCY": true },
+  "channels": {
+    "WATCH": ["shadow-log"],
+    "WARNING": ["shadow-log", "control-room"],
+    "EMERGENCY": ["shadow-log", "control-room", "sms (not registered)", "ivrs (not registered)"]
+  },
+  "templates": {
+    "NORMAL": {
+      "en": "All clear at {unit}. Water levels have returned to normal.",
+      "hi": "{unit} पर सब सामान्य है। जलस्तर सामान्य हो गया है।"
+    },
+    "WATCH": {
+      "en": "Watch: water level rising at {unit}. Stay alert and follow district instructions.",
+      "hi": "सतर्कता: {unit} पर जलस्तर बढ़ रहा है। सतर्क रहें और जिला निर्देशों का पालन करें।"
+    },
+    "WARNING": {
+      "en": "Warning: water level at {unit} is high. Move valuables and prepare to leave if instructed.",
+      "hi": "चेतावनी: {unit} पर जलस्तर अधिक है। कीमती सामान हटाएँ और निर्देश मिलने पर निकलने के लिए तैयार रहें।"
+    },
+    "EMERGENCY": {
+      "en": "Emergency: leave low-lying areas near {unit} now, as instructed by district authorities.",
+      "hi": "आपातकाल: {unit} के पास निचले क्षेत्रों से जिला प्रशासन के निर्देश अनुसार अभी निकलें।"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+# Pinned for the batch job. Versions were chosen for compatibility and must be confirmed by running
+# the extraction on a known-good input before the first real run.
+numpy==2.1.3
+rasterio==1.4.3
+shapely==2.0.6
+xarray==2024.11.0
+netCDF4==1.7.2
+
+# downscale_cmip6.py: xarray and netCDF4 (above) are used by the CMIP6 job.

@@ -1,0 +1,7 @@
+{
+  "phase": "0",
+  "shadow_mode": true,
+  "dataClassesAllowed": ["public", "synthetic", "historical"],
+  "locked": ["shadow_mode", "dataClassesAllowed"],
+  "notes": "shadow_mode and dataClassesAllowed are locked in Phase 0. Restricted data and external dispatch are not available until Phase 1 exit criteria are met."
+}

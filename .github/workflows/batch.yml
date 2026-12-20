@@ -1,0 +1,42 @@
+name: batch-extract
+# Manual only. Inputs come from a run that uploaded them as an artifact named batch-input-<source>,
+# containing units.geojson, units.csv and the source files. Only public sources are accepted (the script checks).
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Source to extract
+        required: true
+        type: choice
+        options: [sentinel-1, sentinel-2, sentinel-2-evi, imerg-early, chirps]
+      input_run_id:
+        description: Run id of the run that uploaded batch-input-<source>
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install -r pipelines/batch/requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: batch-input-${{ inputs.source }}
+          path: batch-input
+          run-id: ${{ inputs.input_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: python pipelines/batch/extract_units.py --source "${{ inputs.source }}" --units batch-input/units.geojson --inputs batch-input --out out
+      - run: node tools/scripts/check-batch-output.js "${{ inputs.source }}" "out/${{ inputs.source }}.csv" batch-input/units.csv
+      - uses: actions/upload-artifact@v4
+        with:
+          name: batch-output-${{ inputs.source }}
+          path: out/

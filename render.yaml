@@ -1,0 +1,117 @@
+# Render blueprint (decision 1: Render Free). Secrets are never stored here: every value marked sync: false is entered in the
+# Render dashboard. The web service is stateless; all durable data lives in Neon PostgreSQL (decision 3) and Cloudflare R2
+# (decisions 4 and 7). Render Free sleeps after inactivity and has no persistent disk, so the SQLite store must not be used.
+services:
+  - type: web
+    name: nirapad
+    runtime: node
+    plan: free
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: NIRAPAD_STEP_UP
+        value: enforce
+      - key: NIRAPAD_SOCIAL_ENABLED
+        value: "0"
+      # Runtime role (least privilege, no BYPASSRLS) serves requests. The owner URL is used only for migrations.
+      - key: NIRAPAD_DATABASE_URL
+        sync: false
+      - key: NIRAPAD_MIGRATION_DATABASE_URL
+        sync: false
+      - key: NIRAPAD_APP_DB_PASSWORD
+        sync: false
+      - key: NIRAPAD_PUBLIC_ORIGIN
+        sync: false
+      - key: NIRAPAD_RP_ID
+        sync: false
+      - key: NIRAPAD_ADMIN_EMAIL
+        sync: false
+      - key: NIRAPAD_ADMIN_PASSWORD
+        sync: false
+      - key: NIRAPAD_ADMIN2_EMAIL
+        sync: false
+      - key: NIRAPAD_ADMIN2_PASSWORD
+        sync: false
+      - key: NIRAPAD_METRICS_TOKEN
+        sync: false
+      - key: NIRAPAD_MAIL_WEBHOOK_URL
+        sync: false
+      - key: NIRAPAD_MAIL_WEBHOOK_TOKEN
+        sync: false
+      - key: NIRAPAD_MAIL_FROM
+        sync: false
+      # Render sits behind its own proxy, which appends the client address to X-Forwarded-For; the app takes the last hop (defect M4).
+      - key: NIRAPAD_TRUST_PROXY
+        value: "1"
+      # Option A: device-native passkeys. Attestation is none; user verification is still required on every ceremony.
+      - key: NIRAPAD_PASSKEY_ATTESTATION
+        value: none
+      - key: NIRAPAD_SECURITY_CONTACT
+        sync: false
+      - key: NIRAPAD_SECURITY_EXPIRES
+        sync: false
+      # Job worker (defect G5): the worker runs the scheduled jobs, so the in-process timers are off here.
+      - key: NIRAPAD_EXTERNAL_JOBS
+        value: "1"
+      - key: NIRAPAD_WORKER_TOKEN
+        sync: false
+      # Blob storage in R2 (defect H5). Set all four to keep photos and dataset files durable on Render.
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_BUCKET
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+  # Job worker service. Plan is a decision (D9): set it to the plan you choose. It takes the same database connection
+  # and worker token as the web service, and reaches the web server over its https address.
+  - type: worker
+    name: nirapad-jobs
+    runtime: node
+    plan: starter
+    buildCommand: npm ci
+    startCommand: node services/api/worker.js
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NIRAPAD_DATABASE_URL
+        sync: false
+      - key: NIRAPAD_WEB_URL
+        sync: false
+      - key: NIRAPAD_WORKER_TOKEN
+        sync: false
+      - key: NIRAPAD_WORKER_INTERVAL_SEC
+        value: "60"
+  # Nightly encrypted backup of the Neon database to Cloudflare R2, read back and verified before it counts (audit
+  # finding 5). Render cron jobs are a paid feature (not on the Free plan), so this follows decision D9 with the worker.
+  # The backup uses a read-only role on a DIRECT (non-pooled) connection, because the snapshot export needs one.
+  - type: cron
+    name: nirapad-backup
+    runtime: node
+    plan: starter
+    schedule: "0 2 * * *"
+    buildCommand: npm ci
+    startCommand: node tools/scripts/backup-neon.js backup
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NIRAPAD_BACKUP_DATABASE_URL
+        sync: false
+      - key: BACKUP_PASSPHRASE
+        sync: false
+      - key: BACKUP_KEEP_DAYS
+        value: "35"
+      - key: R2_ACCOUNT_ID
+        sync: false
+      - key: R2_BUCKET
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false

@@ -1,0 +1,11 @@
+node_modules
+.data
+.git
+.env
+.env.*
+!.env.example
+docs
+tests
+runbooks
+pipelines/batch/__pycache__
+*.log

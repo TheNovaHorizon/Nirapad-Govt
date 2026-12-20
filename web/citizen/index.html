@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NIRAPAD citizen reports (Phase 0)</title>
+  <link rel="icon" href="/field/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/citizen/manifest.webmanifest">
+  <meta name="theme-color" content="#0b1220">
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="/shared/base.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="banner-shadow" role="note" data-i18n="banner.shadow">Phase 0 · shadow mode · outputs are simulated and not dispatched</div>
+  <header class="topbar">
+    <div class="brand"><span class="mark" aria-hidden="true">N</span><div><span data-i18n="cz.title">Citizen reports</span><small data-i18n="cz.sub">Tell us what you see where you live</small></div></div>
+    <div class="userbox"><span id="who"></span><button class="btn small ghost" id="lang" type="button" data-i18n="app.lang">हिन्दी</button><button class="btn small ghost" id="signout" type="button" hidden data-i18n="app.signout">Sign out</button></div>
+  </header>
+  <main id="main" class="shell single" tabindex="-1">
+    <p class="card" id="verify-msg" role="status" hidden></p>
+
+    <section id="guest" hidden>
+      <div class="grid two">
+        <form class="card" id="signup-form" aria-labelledby="signup-h" novalidate>
+          <h1 id="signup-h" data-i18n="cz.signup.h">Create an account</h1>
+          <p class="hint" data-i18n="cz.signup.hint">We send a verification link to your email. The link expires in 24 hours.</p>
+          <label class="field"><span data-i18n="cz.name">Your name</span><input name="name" autocomplete="name" maxlength="120" required></label>
+          <label class="field"><span data-i18n="cz.email">Email</span><input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+          <label class="field"><span data-i18n="cz.pass">Password (at least 12 characters)</span><input name="password" type="password" autocomplete="new-password" minlength="12" required></label>
+          <button class="btn block" type="submit" data-i18n="cz.signup.btn">Create account</button>
+          <p class="hint" id="signup-msg" role="status" hidden></p>
+        </form>
+        <form class="card" id="signin-form" aria-labelledby="signin-h" novalidate>
+          <h1 id="signin-h" data-i18n="cz.signin.h">Sign in</h1>
+          <label class="field"><span data-i18n="cz.email">Email</span><input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+          <label class="field"><span data-i18n="cz.pass.plain">Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+          <button class="btn block" type="submit" data-i18n="cz.signin.btn">Sign in</button>
+          <button class="btn ghost block" id="passkey-in" type="button" hidden data-i18n="pk.signin">Sign in with a passkey</button>
+          <p class="hint" id="signin-msg" role="alert" hidden></p>
+        </form>
+        <div class="card stack" id="alt-signin" hidden>
+          <form id="phone-pk-form" class="stack" hidden novalidate>
+            <h2 data-i18n="phone.h">Sign in with my mobile number</h2>
+            <label class="field"><span data-i18n="phone.label">Mobile number with country code (for example +91…)</span><input name="phone" type="tel" autocomplete="tel" maxlength="16" required></label>
+            <button class="btn block" type="submit" data-i18n="phone.signin">Sign in with my number and passkey</button>
+            <p class="hint small" id="phone-pk-msg" role="status" hidden></p>
+          </form>
+          <div id="social" class="stack" hidden></div>
+          <form id="otp-form" class="stack" hidden novalidate>
+            <h2 data-i18n="otp.h">Sign in with a code</h2>
+            <label class="field"><span data-i18n="otp.phone">Mobile number with country code (for example +91…)</span><input name="phone" type="tel" autocomplete="tel" maxlength="16" required></label>
+            <button class="btn small ghost" type="submit" data-i18n="otp.send">Send code</button>
+            <label class="field" id="otp-code-wrap" hidden><span data-i18n="otp.code">Code</span><input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label>
+            <button id="otp-verify" class="btn small" type="button" hidden data-i18n="otp.verify">Verify and sign in</button>
+            <p class="hint" id="otp-msg" role="status" hidden></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="home" hidden>
+      <div class="grid two">
+        <form class="card" id="report-form" aria-labelledby="report-h" novalidate>
+          <h1 id="report-h" data-i18n="cz.report.h">Share a recommendation</h1>
+          <p class="hint" data-i18n="cz.report.hint">Administrators read every report and decide what to do with it. A report does not change any alert or score by itself.</p>
+          <label class="field"><span data-i18n="cz.cat">What is it about?</span>
+            <select name="category" required>
+              <option value="drainage" data-i18n="cz.cat.drainage">Drainage or waterlogging</option>
+              <option value="embankment" data-i18n="cz.cat.embankment">Embankment or bund</option>
+              <option value="shelter" data-i18n="cz.cat.shelter">Shelter or safe place</option>
+              <option value="warning_message" data-i18n="cz.cat.warning_message">Warning message wording</option>
+              <option value="data_gap" data-i18n="cz.cat.data_gap">Missing or wrong information</option>
+              <option value="other" data-i18n="cz.cat.other">Something else</option>
+            </select>
+          </label>
+          <label class="field"><span data-i18n="cz.text">What should happen, or what did you see?</span><textarea name="text" rows="5" maxlength="1000" required></textarea></label>
+          <label class="field"><span data-i18n="cz.place">Place (village, block or landmark)</span><input name="placeText" maxlength="120"></label>
+          <div class="row">
+            <button class="btn small ghost" id="use-loc" type="button" data-i18n="cz.loc">Use my location</button>
+            <span class="hint small" id="loc-msg"></span>
+          </div>
+          <input type="hidden" name="lat"><input type="hidden" name="lon">
+          <button class="btn" type="submit" data-i18n="cz.report.btn">Send recommendation</button>
+          <p class="hint" id="report-msg" role="status" hidden></p>
+        </form>
+        <section class="card" aria-labelledby="mine-h">
+          <h2 id="mine-h" data-i18n="cz.mine">My recommendations</h2>
+          <ul id="mine" class="plain-list"></ul>
+          <h3 data-i18n="pk.list">My passkeys</h3>
+          <ul id="pk-list" class="plain-list"></ul>
+          <button id="pk-add" class="btn small ghost" type="button" hidden data-i18n="pk.add">Add a passkey to this device</button>
+          <form id="phone-link-form" class="stack" hidden novalidate>
+            <label class="field"><span data-i18n="phone.link.label">Link my mobile number to this account</span><input name="phone" type="tel" autocomplete="tel" maxlength="16" required></label>
+            <button class="btn small ghost" type="submit" data-i18n="phone.link">Link number</button>
+            <button id="phone-unlink" class="btn small ghost" type="button" data-i18n="phone.unlink">Remove linked number</button>
+            <p class="hint small" id="phone-link-msg" role="status" hidden></p>
+          </form>
+          <p class="hint small" id="pk-msg" role="status" hidden></p>
+        </section>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/citizen/app.js"></script>
+</body>
+</html>

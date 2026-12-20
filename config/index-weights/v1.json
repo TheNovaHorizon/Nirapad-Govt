@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "status": "active",
+  "rationale": "Neutral starting weights, not equal: service access and hazard exposure carry 0.20 each, the other four components 0.15 each. Weights are proposed, second-person approved and audited before use.",
+  "components": {
+    "service_access": 0.2,
+    "hazard_exposure": 0.2,
+    "environmental_quality": 0.15,
+    "agricultural_stability": 0.15,
+    "urban_environment": 0.15,
+    "climate_vulnerability": 0.15
+  }
+}

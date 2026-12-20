@@ -1,0 +1,9 @@
+# Gitleaks configuration. Extends the default ruleset.
+title = "NIRAPAD gitleaks"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic test passwords used only in tests and the local demo"
+paths = ['''tests/''', '''tools/scripts/generate-synthetic.js''', '''README\.md''']

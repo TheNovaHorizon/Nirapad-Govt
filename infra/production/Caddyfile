@@ -1,0 +1,16 @@
+# Automatic HTTPS (Let's Encrypt, free). Replace the host with the public domain before first start.
+{$NIRAPAD_HOST:nirapad.example.gov.in} {
+	encode zstd gzip
+	reverse_proxy app:8080 {
+		header_up X-Forwarded-Proto https
+	}
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	request_body {
+		max_size 5MB
+	}
+}

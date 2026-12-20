@@ -1,0 +1,29 @@
+name: deploy-edge
+# Manual only. Deploys the SAVDHAN Durable Object Worker. Needs the production environment approval and
+# real values in apps/savdhan/wrangler.toml (the file still has placeholders). Not deployed in Phase 0.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type DEPLOY to confirm
+        required: true
+permissions:
+  contents: read
+jobs:
+  deploy:
+    if: github.event.inputs.confirm == 'DEPLOY'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run guard
+      - run: npm run contracts
+      - run: npm test
+      - name: Deploy Worker
+        run: npx --yes wrangler@3.99.0 deploy --config apps/savdhan/wrangler.toml
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

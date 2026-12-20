@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Replace REPLACE_WITH_NIRAPAD_HOST with the bare domain (for example nirapad.example.gov.in). -->
+    <key>com.apple.developer.associated-domains</key>
+    <array>
+        <string>webcredentials:REPLACE_WITH_NIRAPAD_HOST</string>
+        <string>applinks:REPLACE_WITH_NIRAPAD_HOST</string>
+    </array>
+</dict>
+</plist>

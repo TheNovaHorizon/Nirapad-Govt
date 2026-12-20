@@ -1,0 +1,44 @@
+# Local development stack: NIRAPAD app + PostgreSQL 16 with PostGIS 3.4.
+# Development only. Uses a local superuser password from the environment; never use these values in production.
+#   NIRAPAD_ADMIN_PASSWORD=<at least 12 chars> NIRAPAD_DB_PASSWORD=<local> NIRAPAD_METRICS_TOKEN=<64 hex chars> docker compose -f infra/docker/docker-compose.yml up --build
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: nirapad
+      POSTGRES_USER: nirapad
+      POSTGRES_PASSWORD: ${NIRAPAD_DB_PASSWORD:?set NIRAPAD_DB_PASSWORD}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nirapad -d nirapad"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  app:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: "8080"
+      NIRAPAD_ADMIN_EMAIL: ${NIRAPAD_ADMIN_EMAIL:-admin@nirapad.local}
+      NIRAPAD_ADMIN_PASSWORD: ${NIRAPAD_ADMIN_PASSWORD:?set NIRAPAD_ADMIN_PASSWORD}
+      NIRAPAD_METRICS_TOKEN: ${NIRAPAD_METRICS_TOKEN:-}
+      NIRAPAD_DATABASE_URL: postgres://nirapad:${NIRAPAD_DB_PASSWORD}@db:5432/nirapad
+      NIRAPAD_SECURE_COOKIE: "0"
+    volumes:
+      - appdata:/app/.data
+      - blobs:/app/data/blobs
+    ports:
+      - "127.0.0.1:8080:8080"
+
+volumes:
+  dbdata:
+  appdata:
+  blobs:

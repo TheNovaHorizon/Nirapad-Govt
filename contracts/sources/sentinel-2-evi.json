@@ -1,0 +1,19 @@
+{
+  "id": "sentinel-2-evi",
+  "version": "1",
+  "name": "Sentinel-2 EVI (derived from Sentinel-2 bands)",
+  "class": "public",
+  "phase0Eligible": true,
+  "licence": "Copernicus Sentinel data under the Copernicus data policy (free, full and open access). Confirm terms in this contract before first real use.",
+  "route": "Batch job (GitHub Actions) computes mean EVI per unit per scene from B02, B04, B08 and SCL, and writes a per-unit CSV.",
+  "latency_note": "hours to days",
+  "refresh": "per overpass; weekly composites",
+  "max_age_hours": 240,
+  "connector": "per-unit",
+  "metric": "evi_mean",
+  "value_min": -1,
+  "value_max": 1.5,
+  "columns": { "unit_id": "unit_id", "observed_at": "acquired_at", "value": "evi_mean", "scene_id": "scene_id" },
+  "input_convention": "Per scene, four files on one 10 m grid: <scene>.B02.tif (blue reflectance), <scene>.B04.tif (red), <scene>.B08.tif (NIR), <scene>.SCL10m.tif (scene classification resampled to 10 m). Valid classes 4, 5, 6. EVI = 2.5 (NIR - Red) / (NIR + 6 Red - 7.5 Blue + 1).",
+  "status": "code written, not run"
+}

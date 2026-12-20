@@ -1,0 +1,24 @@
+{
+  "id": "sentinel-1",
+  "version": "1",
+  "name": "Sentinel-1 SAR (Copernicus)",
+  "class": "public",
+  "phase0Eligible": true,
+  "licence": "Copernicus Sentinel data under the Copernicus data policy (free, full and open access). Confirm terms in this contract before first real use.",
+  "route": "Batch job (GitHub Actions) reads the Sentinel-1 scenes, computes the share of each unit inundated per scene and writes a per-unit CSV. Nothing in the fast path reads rasters.",
+  "latency_note": "hours to about a day",
+  "refresh": "per overpass",
+  "max_age_hours": 72,
+  "columns": {
+    "unit_id": "unit_id",
+    "observed_at": "acquired_at",
+    "value": "flood_extent_fraction",
+    "scene_id": "scene_id"
+  },
+  "status": "code written, not run",
+  "connector": "per-unit",
+  "metric": "flood_extent_fraction",
+  "value_min": 0,
+  "value_max": 1,
+  "input_convention": "One GeoTIFF per scene, named with its acquisition time as YYYYMMDDTHHMMSS. Value 1 = flood, 0 = dry; the nodata value marks invalid pixels. Share of valid pixels that are flood."
+}

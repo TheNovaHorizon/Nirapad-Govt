@@ -1,0 +1,28 @@
+# systemd unit for hosts without Docker. Install under /etc/systemd/system/, then: systemctl enable --now nirapad
+[Unit]
+Description=NIRAPAD flood early-warning API
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nirapad
+Group=nirapad
+WorkingDirectory=/opt/nirapad
+EnvironmentFile=/etc/nirapad/production.env
+ExecStartPre=/usr/bin/node services/api/preflight.js
+ExecStart=/usr/bin/node services/api/index.js
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/nirapad/.data /opt/nirapad/data/blobs
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryDenyWriteExecute=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

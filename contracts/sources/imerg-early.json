@@ -1,0 +1,21 @@
+{
+  "id": "imerg-early",
+  "version": "1",
+  "name": "IMERG Early Run (GPM)",
+  "class": "public",
+  "phase0Eligible": true,
+  "licence": "NASA GPM open data policy (free access with attribution). Confirm terms in this contract before first real use.",
+  "route": "Batch job (GitHub Actions) reads the product, averages it over each unit and writes a tabular CSV. The fast path never reads rasters.",
+  "latency_note": "about 4 h (verify)",
+  "refresh": "30 min",
+  "max_age_hours": 12,
+  "columns": {
+    "unit_id": "unit_id",
+    "observed_at": "time_utc",
+    "rainfall_mm": "precip_mm_h"
+  },
+  "value_scale": 0.5,
+  "value_scale_reason": "IMERG reports a rate in mm/h. Multiplying by 0.5 gives the depth for a 30-minute step.",
+  "status": "code written, not run",
+  "input_convention": "netCDF4 IMERG Early half-hourly files (*.nc4) with variable precipitationCal in mm/h, lat/lon/time coordinates. Values below 0 are missing. Unit value is the mean over cells inside the unit, or the nearest cell."
+}

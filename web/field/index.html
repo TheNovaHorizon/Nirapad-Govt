@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-IN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>GRAM-MITRA field app (Phase 0)</title>
+  <link rel="manifest" href="/field/manifest.webmanifest">
+  <link rel="icon" href="/field/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="/shared/base.css">
+  <link rel="stylesheet" href="/field/field.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="banner-shadow" role="note" data-t="shadow">Phase 0 · shadow mode · submissions are reviewed and are not applied to governed data.</div>
+  <header class="topbar">
+    <div class="brand"><span class="mark" aria-hidden="true">G</span><div><span>GRAM-MITRA</span><small id="who">Loading…</small></div></div>
+    <div class="userbox">
+      <span id="netstate" aria-live="polite"></span>
+      <button class="btn small ghost" id="lang" type="button">हिन्दी</button>
+      <button class="btn small ghost" id="signout" type="button" data-t="signout">Sign out</button>
+    </div>
+  </header>
+  <div class="shell single">
+    <main id="main" tabindex="-1">
+      <div class="page-head">
+        <div>
+          <h1 data-t="h1">Field observations</h1>
+          <p data-t="sub">Save entries on this device, then sync when you have a connection.</p>
+        </div>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <div class="grid two">
+        <section class="card" aria-labelledby="new-h">
+          <h2 id="new-h" data-t="newEntry">New entry</h2>
+          <form id="form" class="stack" novalidate>
+            <label class="field"><span data-t="unit">Unit</span><select id="unit" required></select></label>
+            <fieldset class="field">
+              <legend data-t="kind">Type</legend>
+              <label class="inline"><input type="radio" name="kind" value="evidence" checked> <span data-t="evidence">Evidence / observation</span></label>
+              <label class="inline"><input type="radio" name="kind" value="correction"> <span data-t="correction">Proposed correction</span></label>
+            </fieldset>
+            <label class="field"><span data-t="observed">Observed at</span><input id="observed" type="datetime-local"></label>
+            <label class="field"><span data-t="note">Note</span><textarea id="note" rows="4" maxlength="1000" required></textarea></label>
+            <label class="field"><span data-t="photo">Photo (optional)</span><input id="photo" type="file" accept="image/jpeg,image/png,image/webp" capture="environment"></label>
+            <div id="correction" class="stack" hidden>
+              <label class="field"><span data-t="field">Field to correct</span><input id="cfield" maxlength="80"></label>
+              <label class="field"><span data-t="value">Corrected value</span><input id="cvalue" maxlength="200"></label>
+            </div>
+            <div class="row"><button class="btn" type="submit" data-t="save">Save to outbox</button></div>
+          </form>
+        </section>
+        <section class="card" aria-labelledby="out-h">
+          <h2 id="out-h" data-t="outbox">Outbox</h2>
+          <p class="muted small" id="outcount"></p>
+          <ul id="outbox" class="list"></ul>
+          <div class="row"><button class="btn small" id="sync" type="button" data-t="sync">Sync now</button></div>
+          <h3 data-t="lastSync">Last sync</h3>
+          <ul id="results" class="list" aria-live="polite"></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="/field/app.js"></script>
+</body>
+</html>

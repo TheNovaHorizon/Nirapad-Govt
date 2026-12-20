@@ -1,0 +1,36 @@
+rules:
+  - id: nirapad-eval
+    languages: [javascript]
+    severity: ERROR
+    message: eval or Function constructor on a value (code execution)
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+  - id: nirapad-child-process-shell
+    languages: [javascript]
+    severity: ERROR
+    message: shell execution; use execFile with an argument array
+    pattern-either:
+      - pattern: require('child_process').exec(...)
+      - pattern: child_process.exec(...)
+  - id: nirapad-innerhtml-assignment
+    languages: [javascript]
+    severity: WARNING
+    message: innerHTML assigned a non-literal value; escape or use textContent
+    pattern: $EL.innerHTML = $VALUE
+  - id: nirapad-sql-template-interpolation
+    languages: [javascript]
+    severity: ERROR
+    message: SQL built by string interpolation; use parameters
+    pattern-either:
+      - pattern: $C.query(`...${...}...`, ...)
+      - pattern: $C.query(`...${...}...`)
+  - id: nirapad-sql-concatenation
+    languages: [javascript]
+    severity: ERROR
+    message: SQL built by string concatenation; use parameters
+    pattern-either:
+      - pattern: $C.query('...' + $X, ...)
+      - pattern: $C.query('...' + $X)
+      - pattern: $C.query("..." + $X, ...)
+      - pattern: $C.query("..." + $X)

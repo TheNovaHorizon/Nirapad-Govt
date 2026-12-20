@@ -1,0 +1,21 @@
+{
+  "id": "chirps",
+  "version": "1",
+  "name": "CHIRPS rainfall",
+  "class": "public",
+  "phase0Eligible": true,
+  "licence": "CHIRPS is distributed openly by the Climate Hazards Center, UC Santa Barbara. Confirm attribution and terms in this contract before first real use.",
+  "route": "Batch job reads the daily product, averages it over each unit and writes a tabular CSV. Calibration only.",
+  "latency_note": "weeks",
+  "refresh": "daily to monthly",
+  "max_age_hours": 1008,
+  "columns": {
+    "unit_id": "unit_id",
+    "observed_at": "date",
+    "rainfall_mm": "precip_mm"
+  },
+  "value_scale": 1,
+  "value_scale_reason": "CHIRPS daily values are already depths in mm.",
+  "status": "code written, not run",
+  "input_convention": "Daily GeoTIFFs with a YYYY.MM.DD date in the file name, in mm per day. Nodata -9999 is missing. Unit value is the mean over pixels inside the unit."
+}

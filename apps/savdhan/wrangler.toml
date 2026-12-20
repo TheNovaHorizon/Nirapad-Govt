@@ -1,0 +1,14 @@
+# Cloudflare Worker + Durable Object for the SAVDHAN fast path.
+# PLACEHOLDERS: account, routes and the production name are set by the agency or the deploying team.
+# Not deployed in Phase 0. Free-plan Durable Objects use SQLite storage (new_sqlite_classes).
+name = "nirapad-savdhan"
+main = "index.js"
+compatibility_date = "2026-01-01"
+
+[[durable_objects.bindings]]
+name = "REACH"
+class_name = "ReachObject"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ReachObject"]

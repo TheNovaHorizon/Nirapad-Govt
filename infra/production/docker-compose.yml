@@ -1,0 +1,92 @@
+# NIRAPAD production stack. Free components only: Caddy (automatic HTTPS), PostgreSQL 16 + PostGIS 3.4, the NIRAPAD app.
+# Start: copy production.env.example to production.env, fill every value, then:
+#   docker compose --env-file production.env -f docker-compose.yml up -d --build
+# Preflight (must pass before going live): docker compose --env-file production.env -f docker-compose.yml run --rm --no-deps app node services/api/preflight.js
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nirapad
+      POSTGRES_USER: nirapad
+      POSTGRES_PASSWORD: ${NIRAPAD_DB_PASSWORD:?set NIRAPAD_DB_PASSWORD}
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nirapad -d nirapad"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  app:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: production.env
+    environment:
+      PORT: "8080"
+      # The owner connects only to migrate and provision the runtime role; the server runs as nirapad_app_login (defect M6).
+      NIRAPAD_MIGRATION_DATABASE_URL: postgres://nirapad:${NIRAPAD_DB_PASSWORD}@db:5432/nirapad
+      NIRAPAD_DATABASE_URL: postgres://nirapad_app_login:${NIRAPAD_APP_DB_PASSWORD}@db:5432/nirapad
+      NIRAPAD_TRUST_PROXY: "1"
+      NIRAPAD_SECURE_COOKIE: "1"
+      # The job worker runs the scheduled jobs; the in-process timers stay off (defect G5).
+      NIRAPAD_EXTERNAL_JOBS: "1"
+    volumes:
+      - appdata:/app/.data
+      - blobs:/app/data/blobs
+    networks: [internal]
+    expose: ["8080"]
+
+  # Job worker (defect G5). It shares the app's network namespace, so it reaches the server on localhost and never
+  # over the network. It holds a database lease and asks the server to run the jobs with the worker token.
+  jobs:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    depends_on: [app]
+    env_file: production.env
+    environment:
+      NIRAPAD_DATABASE_URL: postgres://nirapad_app_login:${NIRAPAD_APP_DB_PASSWORD}@db:5432/nirapad
+      NIRAPAD_WEB_URL: http://127.0.0.1:8080
+    command: ["node", "services/api/worker.js"]
+    network_mode: "service:app"
+
+  proxy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+    networks: [internal, public]
+
+networks:
+  internal:
+    internal: true
+  public: {}
+
+volumes:
+  dbdata:
+  appdata:
+  blobs:
+  caddydata:
+  caddyconfig:

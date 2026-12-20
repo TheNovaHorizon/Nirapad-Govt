@@ -1,0 +1,34 @@
+{
+  "name": "nirapad",
+  "version": "0.3.0-phase0",
+  "private": true,
+  "type": "module",
+  "description": "NIRAPAD Phase 0: shadow-mode district resilience platform (reference build)",
+  "engines": {
+    "node": ">=22.5 <27"
+  },
+  "scripts": {
+    "tokens": "node design-system/build/build-tokens.js",
+    "generate": "node tools/scripts/generate-synthetic.js",
+    "guard": "node tools/scripts/check-phase0-data.js",
+    "contracts": "node tools/scripts/check-contracts.js",
+    "test": "NIRAPAD_STEP_UP=off node --test --test-concurrency=1 tests/persistence-restart.test.js tests/state-drift.test.js tests/geo-guard.test.js tests/rls-scope.test.js tests/backup-pipeline.test.js tests/ingestion-fetch.test.js tests/lease-fence.test.js tests/action-risk.test.js tests/ingestion-approvals.test.js tests/relational-migration.test.js tests/shared-limit.test.js tests/backup-e2e.test.js tests/access-gate.test.js tests/account-recovery.test.js tests/bootstrap-and-upload.test.js tests/backup-restore.test.js tests/deployment-policy.test.js tests/backup-crypto.test.js tests/r2-upload.test.js tests/mail-adapter.test.js tests/secure-store.test.js tests/audit-tamper.test.js tests/privileged-passkey-signin.test.js tests/api-version.test.js tests/api.test.js tests/backup-integrity.test.js tests/basemap-render.test.js tests/basemap.test.js tests/bhumi.test.js tests/bhuskhalan.test.js tests/blob-wiring.test.js tests/cloudflare-access.test.js tests/connectors.test.js tests/contract-mfa.test.js tests/contract-ops.test.js tests/controls-photo.test.js tests/dependency-cycles.test.js tests/dependency-graph.test.js tests/field-export.test.js tests/field-offline.test.js tests/gamya-recalc.test.js tests/geography-api.test.js tests/geography-migration.test.js tests/geography-scope.test.js tests/geography.test.js tests/geopackage.test.js tests/geotiff.test.js tests/gramsuchna-jalvayu.test.js tests/inputs-xlsx.test.js tests/inputs.test.js tests/manifest.test.js tests/metrics.test.js tests/admin-ui.test.js tests/i18n-coverage.test.js tests/hardening.test.js tests/monitored-api.test.js tests/monitored.test.js tests/neon-postgres.test.js tests/outbox-api.test.js tests/outbox-scheduler.test.js tests/outbox.test.js tests/postgis-rls.test.js tests/processing-manifest.test.js tests/quarantine-review.test.js tests/reports-api.test.js tests/reports.test.js tests/retention-purge.test.js tests/retention.test.js tests/sankhnad-blob.test.js tests/schema-api.test.js tests/schema.test.js tests/shahr.test.js tests/store-neon.test.js tests/store.test.js tests/security-txt.test.js tests/rate-limit.test.js tests/robots-noindex.test.js tests/my-sessions.test.js tests/citizen-reports.test.js tests/passkeys.test.js tests/subsystem-contracts.test.js tests/udbhav.test.js tests/v1-api.test.js tests/varsha.test.js tests/workflow-api.test.js tests/workflow.test.js packages/core/core.test.js apps/savdhan/savdhan.test.js tests/otp-social.test.js tests/phone-passkey.test.js tests/attestation.test.js tests/app-links.test.js tests/stepup.test.js tests/preflight.test.js tests/quarantine-override.test.js tests/pg-driver.test.js tests/review-fixes.test.js tests/roles.test.js tests/break-glass.test.js tests/shapefile.test.js tests/response-secrets.test.js tests/dashboards.test.js tests/worker.test.js tests/blob-durable.test.js tests/native-shell.test.js tests/decisions.test.js tests/accessibility-static.test.js tests/users-table.test.js tests/sessions-table.test.js tests/alerts-changes-table.test.js tests/records-table.test.js tests/queue.test.js tests/jobs.test.js tests/ingestion.test.js tests/completion.test.js tests/security-review.test.js",
+    "start": "node --disable-warning=ExperimentalWarning services/api/index.js",
+    "test:browser": "NIRAPAD_STEP_UP=off CHROME_PATH=${CHROME_PATH:-/usr/bin/google-chrome} node --test tests/field-offline.test.js tests/basemap-render.test.js tests/browser-smoke.mjs tests/recovery-and-storage.browser.test.js",
+    "wake-budget": "node tests/wake-budget/simulate.js",
+    "backup": "node tools/scripts/backup-store.js",
+    "a11y": "node tests/a11y/axe-run.mjs",
+    "load": "node tools/scripts/load-test.js --requests 3000 --concurrency 40",
+    "soak": "node tools/scripts/load-test.js --requests 500 --concurrency 40 --soak-seconds 600",
+    "dr-drill": "tools/scripts/dr-drill-pg.sh",
+    "preflight": "node services/api/preflight.js"
+  },
+  "devDependencies": {
+    "axe-core": "4.10.2",
+    "puppeteer-core": "^26.3.0"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "14.1.0",
+    "pg": "^8.23.1"
+  }
+}

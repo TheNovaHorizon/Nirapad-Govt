@@ -1,0 +1,24 @@
+{
+  "id": "sentinel-2",
+  "version": "1",
+  "name": "Sentinel-2 optical",
+  "class": "public",
+  "phase0Eligible": true,
+  "licence": "Copernicus Sentinel data under the Copernicus data policy (free, full and open access). Confirm terms in this contract before first real use.",
+  "route": "Batch job (GitHub Actions) computes the mean NDVI per unit per scene or weekly composite and writes a per-unit CSV.",
+  "latency_note": "hours to days",
+  "refresh": "per overpass; weekly composites",
+  "max_age_hours": 240,
+  "columns": {
+    "unit_id": "unit_id",
+    "observed_at": "acquired_at",
+    "value": "ndvi_mean",
+    "scene_id": "scene_id"
+  },
+  "status": "code written, not run",
+  "connector": "per-unit",
+  "metric": "ndvi_mean",
+  "value_min": -1,
+  "value_max": 1,
+  "input_convention": "Per scene, three files on one 10 m grid: <scene>.B04.tif (red reflectance), <scene>.B08.tif (NIR reflectance), <scene>.SCL10m.tif (scene classification resampled to 10 m, nearest neighbour). Valid classes 4, 5, 6. The scene name includes YYYYMMDDTHHMMSS."
+}

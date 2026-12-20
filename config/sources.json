@@ -1,0 +1,93 @@
+{
+  "_note": "Connector status as of this build. 'connected' means a connector exists in this repo and is exercised by tests. Public sources are listed with their licence/route status; none are fetched live in this build.",
+  "sources": [
+    {
+      "id": "synthetic-gauge",
+      "name": "Synthetic gauge simulator",
+      "class": "synthetic",
+      "phase0Eligible": true,
+      "latency": "none (generated)",
+      "refresh": "on demand",
+      "status": "connected"
+    },
+    {
+      "id": "sentinel-1",
+      "name": "Sentinel-1 SAR (Copernicus)",
+      "class": "public",
+      "phase0Eligible": true,
+      "latency": "hours to about a day",
+      "refresh": "per overpass",
+      "status": "code written, not run"
+    },
+    {
+      "id": "sentinel-2",
+      "name": "Sentinel-2 optical",
+      "class": "public",
+      "phase0Eligible": true,
+      "latency": "hours to days",
+      "refresh": "per overpass",
+      "status": "code written, not run"
+    },
+    {
+      "id": "imerg-early",
+      "name": "IMERG Early Run (GPM)",
+      "class": "public",
+      "phase0Eligible": true,
+      "latency": "about 4 h (verify)",
+      "refresh": "30 min",
+      "status": "code written, not run"
+    },
+    {
+      "id": "chirps",
+      "name": "CHIRPS rainfall",
+      "class": "public",
+      "phase0Eligible": true,
+      "latency": "weeks",
+      "refresh": "daily to monthly",
+      "status": "code written, not run"
+    },
+    {
+      "id": "census-2011",
+      "name": "Census 2011",
+      "class": "public",
+      "phase0Eligible": true,
+      "latency": "static",
+      "refresh": "once",
+      "status": "not connected"
+    },
+    {
+      "id": "cwc-gauges",
+      "name": "CWC river gauges",
+      "class": "restricted",
+      "phase0Eligible": false,
+      "latency": "about 15 min",
+      "refresh": "15 min",
+      "status": "blocked: Phase 1 agreement"
+    },
+    {
+      "id": "imd-warnings",
+      "name": "IMD warnings (CAP feeds)",
+      "class": "restricted",
+      "phase0Eligible": false,
+      "latency": "minutes",
+      "refresh": "as issued",
+      "status": "blocked: Phase 1 agreement"
+    },
+    {
+      "id": "hmis",
+      "name": "Facility registries (HMIS)",
+      "class": "restricted",
+      "phase0Eligible": false,
+      "latency": "quarterly",
+      "refresh": "quarterly",
+      "status": "blocked: departmental permission"
+    },
+    {
+      "id": "sentinel-2-evi",
+      "name": "Sentinel-2 EVI",
+      "class": "public",
+      "phase0Eligible": true,
+      "status": "code written, not run"
+    }
+  ]
+}

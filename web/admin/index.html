@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NIRAPAD Administration</title>
+  <link rel="icon" href="/field/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="/shared/base.css">
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="adm.skip">Skip to content</a>
+  <div class="banner-shadow" role="note" data-i18n="adm.banner">Phase 0 · shadow mode · administration console for authorised personnel · every action is audited</div>
+  <header class="topbar">
+    <div class="brand">
+      <button class="btn small ghost menu-toggle" id="menu" type="button" aria-controls="sidebar" aria-expanded="false" data-i18n="adm.menu">Menu</button>
+      <span class="mark" aria-hidden="true">N</span>
+      <div><span data-i18n="adm.brand">Administration</span><small data-i18n="adm.brandsub">Authorised personnel only</small></div>
+    </div>
+    <div class="userbox">
+      <span id="who"></span>
+      <button class="btn small ghost" id="lang" type="button">हिन्दी</button>
+      <button class="btn small ghost" id="signout" type="button" data-i18n="app.signout">Sign out</button>
+    </div>
+  </header>
+  <div class="shell" id="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Administration sections">
+      <label class="sr-only" for="navFilter" data-i18n="adm.filterlabel">Filter sections</label>
+      <input class="navfilter" id="navFilter" type="search" autocomplete="off" data-i18n-placeholder="adm.filterph" placeholder="Filter sections (press /)">
+      <nav id="nav" aria-label="Sections"></nav>
+    </aside>
+    <main id="main" tabindex="-1" aria-busy="false"></main>
+  </div>
+  <div id="announce" class="sr-only" role="status" aria-live="polite"></div>
+  <dialog id="idleDialog" aria-labelledby="idleTitle" aria-describedby="idleBody">
+    <h2 id="idleTitle" data-i18n="adm.idle.title">Still there?</h2>
+    <p id="idleBody" data-i18n="adm.idle.body">For your security you will be signed out after a period of inactivity.</p>
+    <div class="row">
+      <button class="btn primary" id="stay" type="button" data-i18n="adm.idle.stay">Stay signed in</button>
+      <button class="btn ghost" id="leave" type="button" data-i18n="adm.idle.out">Sign out</button>
+    </div>
+  </dialog>
+  <script type="module" src="/admin/admin.js"></script>
+</body>
+</html>

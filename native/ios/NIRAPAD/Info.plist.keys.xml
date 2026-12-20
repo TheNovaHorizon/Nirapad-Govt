@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Keys for the app target's Info.plist. In Xcode, open Info.plist as source code and copy each <key> and its value
+     (everything between <dict> and </dict>) into the target's Info.plist. Set NIRAPADHost to the bare site domain. -->
+<plist version="1.0">
+<dict>
+    <key>NIRAPADHost</key>
+    <string>REPLACE_WITH_NIRAPAD_HOST</string>
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsArbitraryLoads</key>
+        <false/>
+    </dict>
+    <key>UIRequiresFullScreen</key>
+    <false/>
+    <!-- The app uses only HTTPS (standard, exempt encryption), so App Store upload needs no export questionnaire. -->
+    <key>ITSAppUsesNonExemptEncryption</key>
+    <false/>
+</dict>
+</plist>

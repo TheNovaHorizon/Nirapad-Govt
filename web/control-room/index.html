@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NIRAPAD Control Room (Phase 0)</title>
+  <link rel="icon" href="/field/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="/shared/base.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="banner-shadow" role="note" data-i18n="banner.shadow">Phase 0 · shadow mode · outputs are simulated and not dispatched</div>
+  <header class="topbar">
+    <div class="brand"><span class="mark" aria-hidden="true">N</span><div><span data-i18n="app.controlroom">Control room</span><small id="scope">Loading scope…</small></div></div>
+    <div class="userbox"><span id="who"></span><button class="btn small ghost" id="theme" type="button" data-i18n="app.theme">Switch theme</button><button class="btn small ghost" id="lang" type="button" data-i18n="app.lang">हिन्दी</button><button class="btn small ghost" id="signout" type="button" data-i18n="app.signout">Sign out</button></div>
+  </header>
+  <div class="shell single">
+    <main id="main" tabindex="-1">
+      <div class="page-head">
+        <div>
+          <h1 data-i18n="cr.h1">District overview</h1>
+          <p data-i18n="cr.sub">Stage, freshness and composite index for each unit. Every value expands to its components and sources.</p>
+        </div>
+        <div class="row"><button class="btn small" id="refresh" type="button" data-i18n="app.refresh">Refresh</button></div>
+      </div>
+      <section class="grid cards" id="kpis" aria-label="Summary"></section>
+      <div class="grid split mt4">
+        <section class="card" aria-labelledby="units-h">
+          <h2 id="units-h" data-i18n="cr.units">Units</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th scope="col" data-i18n="col.unit">Unit</th><th scope="col" data-i18n="col.level">Level</th><th scope="col" class="num" data-i18n="col.stage">Stage (m)</th><th scope="col" data-i18n="col.data">Data</th><th scope="col" data-i18n="col.index">Index</th></tr></thead>
+              <tbody id="units"></tbody>
+            </table>
+          </div>
+        </section>
+        <section class="card" id="detail" aria-live="polite" aria-labelledby="detail-h">
+          <h2 id="detail-h" data-i18n="cr.detail">Unit detail</h2>
+          <p class="hint" data-i18n="cr.detail.hint">Select a unit to see its series, alerts and index breakdown.</p>
+        </section>
+      </div>
+      <section class="card mt4" aria-labelledby="map-h">
+        <h2 id="map-h" data-i18n="map.h">Map</h2>
+        <p class="hint" data-i18n="map.hint">Stored coordinates only. Phase 0 has no base map; positions show relative location.</p>
+        <div id="map" class="map"></div>
+        <div class="map-foot">
+          <div class="legend" aria-labelledby="legend-h"><h3 id="legend-h" class="small" data-i18n="map.legend">Legend</h3><ul class="legend-list" id="legend-items"></ul></div>
+          <p class="hint small" id="map-prov" data-i18n="map.prov">Base map and provenance</p>
+        </div>
+      </section>
+      <section class="card mt4" aria-labelledby="alerts-h">
+        <h2 id="alerts-h" data-i18n="cr.alerts">Shadow alert log</h2>
+        <p class="hint" data-i18n="cr.alerts.hint">Simulated alerts. None of these has been sent to any person or channel.</p>
+        <p><a class="btn small" href="/api/alerts/export.csv">Download alert log (CSV)</a></p>
+        <div class="table-wrap"><table><thead><tr><th scope="col" data-i18n="col.time">Time</th><th scope="col" data-i18n="col.unit">Unit</th><th scope="col" data-i18n="col.level">Level</th><th scope="col" data-i18n="col.status">Status</th></tr></thead><tbody id="alerts"></tbody></table></div>
+      </section>
+      <section class="card mt4" aria-labelledby="src-h">
+        <h2 id="src-h" data-i18n="cr.sources">Data sources and phase eligibility</h2>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Source</th><th scope="col">Class</th><th scope="col">Latency</th><th scope="col">Status</th></tr></thead><tbody id="sources"></tbody></table></div>
+      </section>
+      <section class="card mt4" aria-labelledby="sess-h">
+        <h2 id="sess-h" data-i18n="sess.h">My sessions</h2>
+        <p class="hint" data-i18n="sess.hint">Each browser you are signed in on. Sessions also end after 8 hours.</p>
+        <div class="table-wrap"><table><thead><tr><th scope="col" data-i18n="sess.col.created">Started</th><th scope="col" data-i18n="sess.col.expires">Expires</th><th scope="col" data-i18n="sess.col.state">State</th><th scope="col" data-i18n="sess.col.action">Action</th></tr></thead><tbody id="sessions"></tbody></table></div>
+        <p><button class="btn small" id="signout-others" type="button" data-i18n="sess.others">Sign out everywhere else</button></p>
+        <p class="hint small" id="sess-msg" role="status"></p>
+      </section>
+      <section class="card mt4" id="recs-card" hidden aria-labelledby="rv-h">
+        <h2 id="rv-h" data-i18n="rv.h">Citizen recommendations</h2>
+        <p class="hint" data-i18n="rv.hint">Recommendations are guidance for administrators. Accepting one does not change any score, state or alert.</p>
+        <div class="table-wrap"><table><thead><tr><th scope="col" data-i18n="rv.col.report">Report</th><th scope="col" data-i18n="rv.col.category">Category</th><th scope="col" data-i18n="rv.col.similar">Similar reports</th><th scope="col" data-i18n="rv.col.status">Status</th><th scope="col" data-i18n="rv.col.action">Action</th></tr></thead><tbody id="recs"></tbody></table></div>
+        <p class="hint small" id="recs-msg" role="status"></p>
+      </section>
+      <section class="card mt4" id="pk-card" hidden aria-labelledby="pk-h">
+        <h2 id="pk-h" data-i18n="pk.list">My passkeys</h2>
+        <p class="hint" data-i18n="pk.hint">A passkey signs you in with your device's own check (PIN, fingerprint or face). The device decides which check it uses. NIRAPAD never receives your biometric data, and a passkey replaces your password for privileged accounts.</p>
+        <ul id="pk-list" class="plain-list"></ul>
+        <p><button class="btn small" id="pk-add" type="button" data-i18n="pk.add">Add a passkey to this device</button></p>
+        <p class="hint small" id="pk-msg" role="status"></p>
+      </section>
+      <section class="card mt4" aria-labelledby="fb-h">
+        <h2 id="fb-h" data-i18n="fb.h">Give feedback</h2>
+        <p class="hint" data-i18n="fb.hint">How useful and trustworthy is this view for your work? Your comment is audited and read by administrators.</p>
+        <form id="fb-form" class="grid two" novalidate>
+          <div class="field"><label for="fb-clarity" data-i18n="fb.clarity">Clarity</label>
+            <select id="fb-clarity"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></div>
+          <div class="field"><label for="fb-usefulness" data-i18n="fb.usefulness">Usefulness</label>
+            <select id="fb-usefulness"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></div>
+          <div class="field"><label for="fb-trust" data-i18n="fb.trust">Trust in the numbers</label>
+            <select id="fb-trust"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></div>
+          <div class="field"><label for="fb-area" data-i18n="fb.area">Which part</label>
+            <select id="fb-area"><option value="control-room" data-i18n="fb.area.cr">Control room</option><option value="map" data-i18n="fb.area.map">Map</option><option value="other" data-i18n="fb.area.other">Other</option></select></div>
+          <div class="field span-all"><label for="fb-comment" data-i18n="fb.comment">Comment (optional)</label><textarea id="fb-comment" maxlength="1000"></textarea></div>
+          <div class="row"><button class="btn primary" type="submit" data-i18n="fb.submit">Send feedback</button></div>
+          <p id="fb-msg" class="msg" role="status" hidden></p>
+        </form>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="/control-room/app.js"></script>
+</body>
+</html>

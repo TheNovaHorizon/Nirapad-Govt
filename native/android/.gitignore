@@ -1,0 +1,8 @@
+# Build output and local machine files. Never commit keystores or passwords.
+.gradle/
+build/
+app/build/
+local.properties
+*.jks
+*.keystore
+*.p12

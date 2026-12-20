@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@style/Theme.NIRAPAD"
+        android:usesCleartextTraffic="false"
+        android:networkSecurityConfig="@xml/network_security_config">
+
+        <activity
+            android:name=".NirapadLauncherActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:screenOrientation="portrait">
+            <meta-data
+                android:name="android.support.customtabs.trusted.DEFAULT_URL"
+                android:value="https://${appHost}/citizen/" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR"
+                android:resource="@color/nirapad_primary" />
+            <meta-data
+                android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR"
+                android:resource="@color/nirapad_primary" />
+
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <!-- Same rule as iOS: the path itself and anything under it, never a longer name such as /citizenship. -->
+                <data android:scheme="https" android:host="${appHost}" android:path="/citizen" />
+                <data android:scheme="https" android:host="${appHost}" android:pathPrefix="/citizen/" />
+                <data android:scheme="https" android:host="${appHost}" android:path="/field" />
+                <data android:scheme="https" android:host="${appHost}" android:pathPrefix="/field/" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
