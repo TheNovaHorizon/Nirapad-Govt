@@ -8,7 +8,7 @@ use axum::{
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use sqlx::{PgPool, types::Json as SqlJson};
+use sqlx::PgPool;
 use std::{collections::HashSet, env, net::SocketAddr};
 use subtle::ConstantTimeEq;
 use tower_http::{timeout::TimeoutLayer, trace::TraceLayer};
@@ -90,7 +90,7 @@ struct IngestionBatch {
     rows: Vec<IngestionRow>,
 }
 
-#[derive(Debug, Deserialize, JsonSchema, utoipa::ToSchema)]
+#[derive(Debug, Deserialize, Serialize, JsonSchema, utoipa::ToSchema)]
 #[serde(deny_unknown_fields)]
 struct IngestionRow {
     row_number: i64,
@@ -276,7 +276,7 @@ async fn stage_ingestion_batch(
             version_id,
             source_id,
             row.row_number,
-            SqlJson(&row.payload)
+            row.payload.clone()
         )
         .execute(&mut *transaction)
         .await
@@ -400,5 +400,71 @@ async fn main() -> anyhow::Result<()> {
     tracing::info!(%address, "NIRAPAD API listening");
     axum::serve(listener, app).await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::http::HeaderValue;
+
+    const TEST_TOKEN: &str = "test-pipeline-token-with-at-least-32-bytes";
+
+    fn test_state() -> AppState {
+        AppState {
+            db: PgPool::connect_lazy("postgres://localhost/nirapad").unwrap(),
+            pipeline_db: PgPool::connect_lazy("postgres://localhost/nirapad").unwrap(),
+            pipeline_token_hash: Sha256::digest(TEST_TOKEN.as_bytes()).into(),
+        }
+    }
+
+    fn authenticated_headers() -> axum::http::HeaderMap {
+        let mut headers = axum::http::HeaderMap::new();
+        headers.insert(
+            axum::http::header::AUTHORIZATION,
+            HeaderValue::from_static("Bearer test-pipeline-token-with-at-least-32-bytes"),
+        );
+        headers
+    }
+
+    #[tokio::test]
+    async fn ingestion_rejects_missing_bearer_token() {
+        let error = stage_ingestion_batch(
+            State(test_state()),
+            Path(("source".to_owned(), Uuid::nil())),
+            axum::http::HeaderMap::new(),
+            Json(IngestionBatch { rows: vec![] }),
+        )
+        .await
+        .err()
+        .expect("missing token must be rejected");
+
+        assert_eq!(error.status, StatusCode::UNAUTHORIZED);
+    }
+
+    #[tokio::test]
+    async fn ingestion_rejects_duplicate_row_numbers_before_database_access() {
+        let error = stage_ingestion_batch(
+            State(test_state()),
+            Path(("source".to_owned(), Uuid::nil())),
+            authenticated_headers(),
+            Json(IngestionBatch {
+                rows: vec![
+                    IngestionRow {
+                        row_number: 1,
+                        payload: serde_json::json!({"value": 1}),
+                    },
+                    IngestionRow {
+                        row_number: 1,
+                        payload: serde_json::json!({"value": 2}),
+                    },
+                ],
+            }),
+        )
+        .await
+        .err()
+        .expect("duplicate row numbers must be rejected");
+
+        assert_eq!(error.status, StatusCode::BAD_REQUEST);
+    }
 }
 
