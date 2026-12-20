@@ -16,13 +16,13 @@ export function r2FromEnv(env = process.env) {
 }
 
 /** Signs one S3 request (PUT, GET or HEAD) with AWS Signature Version 4. The body is hashed, never sent through the signer. */
-export function signRequest(method, cfg, key, body, contentType = null, now = new Date(), query = null) {
+export function signRequest(method, cfg, key, body, contentType = null, now = new Date(), query = null, payloadHashOverride = null) {
   const url = new URL(cfg.endpoint);
   const objectPath = `/${cfg.bucket}/${key.split('/').map(encodeURIComponent).join('/')}`;
   const qs = query ? Object.keys(query).sort().map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(query[k])}`).join('&') : '';
   const amzDate = now.toISOString().replace(/[-:]|\.\d{3}/g, '');
   const dateStamp = amzDate.slice(0, 8);
-  const payloadHash = sha256Hex(body ?? Buffer.alloc(0));
+  const payloadHash = payloadHashOverride ?? sha256Hex(body ?? Buffer.alloc(0));
   const signed = { host: url.host, 'x-amz-content-sha256': payloadHash, 'x-amz-date': amzDate };
   if (contentType) signed['content-type'] = contentType;
   const names = Object.keys(signed).sort();
@@ -43,6 +43,54 @@ export function signRequest(method, cfg, key, body, contentType = null, now = ne
 
 export function signPut(cfg, key, body, contentType, now = new Date()) {
   return signRequest('PUT', cfg, key, body, contentType, now);
+}
+
+/** Signs a PUT when the client already has the SHA-256 of the payload. Used by resumable/mobile uploads. */
+export function signPutHash(cfg, key, payloadHash, contentType, now = new Date()) {
+  if (!/^[a-f0-9]{64}$/i.test(payloadHash)) throw new Error('payloadHash must be SHA-256 hex');
+  return signRequest('PUT', cfg, key, null, contentType, now, null, payloadHash.toLowerCase());
+}
+
+/** Creates a short-lived AWS SigV4 presigned PUT URL. The mobile client sends the exact listed bytes. */
+export function presignPutHash(cfg, key, payloadHash, contentType, now = new Date(), expiresSeconds = 900) {
+  if (!/^[a-f0-9]{64}$/i.test(payloadHash)) throw new Error('payloadHash must be SHA-256 hex');
+  if (!Number.isInteger(expiresSeconds) || expiresSeconds < 60 || expiresSeconds > 3600) throw new Error('expiry must be 60 to 3600 seconds');
+  const url = new URL(cfg.endpoint);
+  const objectPath = `/${cfg.bucket}/${key.split('/').map(encodeURIComponent).join('/')}`;
+  const amzDate = now.toISOString().replace(/[-:]|\.\d{3}/g, '');
+  const dateStamp = amzDate.slice(0, 8);
+  const scope = `${dateStamp}/auto/s3/aws4_request`;
+  const credential = `${cfg.accessKeyId}/${scope}`;
+  const signed = {
+    host: url.host,
+    'content-type': contentType,
+    'x-amz-content-sha256': payloadHash.toLowerCase(),
+  };
+  const names = Object.keys(signed).sort();
+  const signedHeaders = names.join(';');
+  const query = {
+    'X-Amz-Algorithm': 'AWS4-HMAC-SHA256',
+    'X-Amz-Credential': credential,
+    'X-Amz-Date': amzDate,
+    'X-Amz-Expires': String(expiresSeconds),
+    'X-Amz-SignedHeaders': signedHeaders,
+  };
+  const canonicalQuery = Object.keys(query).sort().map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(query[k])}`).join('&');
+  const canonical = [
+    'PUT',
+    objectPath,
+    canonicalQuery,
+    names.map((name) => `${name}:${signed[name]}\n`).join(''),
+    signedHeaders,
+    payloadHash.toLowerCase(),
+  ].join('\n');
+  const toSign = ['AWS4-HMAC-SHA256', amzDate, scope, sha256Hex(canonical)].join('\n');
+  const kSigning = hmac(hmac(hmac(hmac(`AWS4${cfg.secretAccessKey}`, dateStamp), 'auto'), 's3'), 'aws4_request');
+  const signature = crypto.createHmac('sha256', kSigning).update(toSign).digest('hex');
+  return {
+    url: `${cfg.endpoint.replace(/\/$/, '')}${objectPath}?${canonicalQuery}&${encodeURIComponent('X-Amz-Signature')}=${signature}`,
+    headers: { 'Content-Type': contentType, 'x-amz-content-sha256': payloadHash.toLowerCase() },
+  };
 }
 
 export async function uploadObject(cfg, key, body, contentType, fetchImpl = fetch) {

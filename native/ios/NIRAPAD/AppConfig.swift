@@ -10,9 +10,13 @@ enum AppConfig {
     }()
 
     static var startURL: URL { URL(string: "https://\(host)/citizen/")! }
+    static func startURL(route: String) -> URL {
+        guard route.hasPrefix("/"), !route.contains("://") else { return startURL }
+        return URL(string: "https://\(host)\(route)") ?? startURL
+    }
 
     /// Only these paths open inside the app. The list must match the Android intent filters (native/android).
-    static let inAppPrefixes = ["/citizen", "/field", "/login", "/shared", "/api"]
+    static let inAppPrefixes = ["/citizen", "/field", "/control-room", "/login", "/shared", "/api"]
 
     /// True only for HTTPS on the NIRAPAD host, on the home page or on one of the in-app paths. A prefix matches
     /// the path itself and anything under it ("/citizen" and "/citizen/x"), never a longer name such as "/citizenship".

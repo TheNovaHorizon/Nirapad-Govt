@@ -6,6 +6,12 @@ import WebKit
 /// paths. Everything else (other sites, mail, links that ask for a new window outside the app) goes to Safari, so the
 /// app cannot be steered to another site.
 struct WebContainer: UIViewRepresentable {
+    let route: String
+
+    init(route: String = "/citizen/") {
+        self.route = route
+    }
+
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> WKWebView {
@@ -27,7 +33,7 @@ struct WebContainer: UIViewRepresentable {
         view.scrollView.contentInsetAdjustmentBehavior = .never
         view.backgroundColor = .systemBackground
         view.scrollView.backgroundColor = .systemBackground
-        view.load(URLRequest(url: AppConfig.startURL))
+        view.load(URLRequest(url: AppConfig.startURL(route: route)))
         return view
     }
 

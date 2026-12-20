@@ -26,7 +26,7 @@ in the code or configuration, and what must still be supplied by the operator.
 | 19 Accessibility | Automated and manual testing | `npm run a11y` in CI; manual keyboard and screen-reader testing | Tester sign-off record |
 | 20 Pilot geography | Configurable district architecture | Units and geography are loaded as data | Pilot district data under decision 15 |
 | 21 Google, Facebook, X | Disabled | `NIRAPAD_SOCIAL_ENABLED=0` in `render.yaml`; X is not implemented | Nothing |
-| 22 Mobile | Installable PWA; native deferred | `native/` sources are not part of the deployment | Nothing |
+| 22 Mobile API | Versioned policy, device registration/revocation, per-operation field sync, and short-lived evidence upload URLs; Phase 0 only, push disabled | `/api/v1/mobile/*` (also `/v1/mobile/*`); `NIRAPAD_MINIMUM_APP_VERSION` can set a global minimum; `field-sync.js` keeps submissions in review | To apply the minimum-version gate, clients send `X-Nirapad-App` and `X-Nirapad-App-Version`; configure R2 before evidence upload |
 
 ## Before the first deployment
 
@@ -37,6 +37,9 @@ in the code or configuration, and what must still be supplied by the operator.
 4. Configure the mail relay, then test a recovery request end to end.
 5. Configure R2 and the backup passphrase, run `node tools/scripts/backup-store.js`, and restore the output to a scratch
    database to prove it.
+6. For mobile evidence uploads, configure `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, and either
+   `R2_ACCOUNT_ID` or `R2_ENDPOINT`. Keep `NIRAPAD_MINIMUM_APP_VERSION` unset until the first supported app release is
+   known. Push delivery is not built; do not configure or enable a push provider in Phase 0.
 
 ## Not verified in this environment
 
@@ -60,6 +63,10 @@ model governance (alert thresholds, road-network settings, model promotion), whi
 
 - Real Cloudflare R2: the upload is tested against a local stand-in that accepts signed PUTs. A real check needs the bucket,
   the credentials and a restore drill from R2 itself. This environment cannot reach Cloudflare.
+- Native release: Android package/signing fingerprints, Apple Team ID/bundle ID, Play/App Store accounts, privacy and
+  store listings, data-safety declarations, and government authorisation for public sign-in must come from the operator.
+  Push delivery additionally needs APNs/FCM credentials and an approved, enabled notification policy; neither is built
+  or enabled in Phase 0.
 - Neon PostgreSQL: the app uses Neon's HTTP SQL interface, which this environment cannot reach. Neon migrations are not verified here.
 - Render: the blueprint is not deployed here. Service settings, health-check routing and cold starts on Render Free are unverified.
 - The synthetic demo dataset loads on first start by default, including in production. Decide whether production should start empty.

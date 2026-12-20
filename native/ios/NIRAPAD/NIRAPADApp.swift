@@ -4,7 +4,7 @@ import SwiftUI
 struct NIRAPADApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            NativeAppPortfolio()
         }
     }
 }

@@ -1,5 +1,13 @@
 # NIRAPAD native apps (Android and iOS)
 
+## Build status
+
+- Android: source, Gradle wrapper, and an installable debug APK were built locally. The APK is at
+  `native/android/app/build/outputs/apk/debug/app-debug.apk`; it uses the placeholder app host until
+  `-PappHost=<real-domain>` is supplied and the real signing key is configured.
+- iOS: SwiftUI source for Field, Citizen, and restricted Operations is present. Xcode is not available in this Linux
+  environment, so an `.ipa` cannot be signed or compiled here.
+
 Both apps are thin shells around the live NIRAPAD site. They do not copy the site's code, so a change to the site
 reaches installed apps at once, with no store update. Only the shell itself (icon, app id, permissions) needs a new
 store release.

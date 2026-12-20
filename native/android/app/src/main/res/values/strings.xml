@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">NIRAPAD</string>
+    <string name="portfolio_intro">Choose an authorised application. Server permissions remain authoritative.</string>
+    <string name="field_app">NIRAPAD Field</string>
+    <string name="citizen_app">NIRAPAD Citizen</string>
+    <string name="operations_app">NIRAPAD Operations</string>
 </resources>

@@ -53,6 +53,13 @@ export const EMPTY = () => ({
   roadNetwork: null,
   breakGlassNotices: [],
   integrityChecks: [],
+  mobileDevices: [],
+  mobileMinimumVersions: {
+    androidField: '1.0.0',
+    androidCitizen: '1.0.0',
+    iosField: '1.0.0',
+    iosCitizen: '1.0.0',
+  },
 });
 
 /** Every top-level collection except the audit log, which has its own append-only table. Persisting by "every key

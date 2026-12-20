@@ -21,8 +21,8 @@ after(async () => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
-const get = async (p) => {
-  const r = await fetch(base + p);
+const get = async (p, headers = {}) => {
+  const r = await fetch(base + p, { headers });
   return { status: r.status, data: await r.json().catch(() => null) };
 };
 
@@ -40,6 +40,17 @@ test('the OpenAPI document is reachable under both paths and lists the versioned
   assert.equal(v1.data.openapi, '3.0.3');
   assert.ok(v1.data.paths['/api/outbox'], 'the outbox route is in the document');
   assert.ok(v1.data.paths['/api/subsystems/{id}/contract'], 'path parameters are converted to OpenAPI form');
+  assert.ok(v1.data.paths['/api/v1/mobile/policy'].get.responses['426'], 'minimum-version errors are documented');
+});
+
+test('outdated mobile app versions receive a stable upgrade-required response', async () => {
+  const r = await get('/api/v1/mobile/policy', {
+    'X-Nirapad-App': 'android-field',
+    'X-Nirapad-App-Version': '0.9.9',
+  });
+  assert.equal(r.status, 426);
+  assert.equal(r.data.code, 'upgrade_required');
+  assert.equal(r.data.minimumVersion, '1.0.0');
 });
 
 test('an unknown path under /api/v1 is refused, not guessed', async () => {

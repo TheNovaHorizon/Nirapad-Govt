@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NIRAPAD</string>
+    <string name="portfolio_intro">किसी अधिकृत ऐप को चुनें। सर्वर की अनुमतियाँ अंतिम हैं।</string>
+    <string name="field_app">NIRAPAD फ़ील्ड</string>
+    <string name="citizen_app">NIRAPAD नागरिक</string>
+    <string name="operations_app">NIRAPAD संचालन</string>
+</resources>

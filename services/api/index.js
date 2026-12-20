@@ -30,7 +30,7 @@ import { riskActionFor, ALL_RISK_ACTIONS } from './action-risk.js';
 import * as sharedLimit from './shared-limit.js';
 import { pruneAttempts } from './shared-limit.js';
 import * as ingestion from './ingestion.js';
-import { r2FromEnv, R2Remote } from './r2.js';
+import { r2FromEnv, R2Remote, presignPutHash } from './r2.js';
 import { checkProduction } from './preflight.js';
 import {
   can,
@@ -2599,6 +2599,85 @@ export function createApp(opts = {}) {
   };
   route('POST', '/api/field/sync', 'field:submit', fieldRoute(({ user, body }) =>
     applySyncBatch(store, user, body, { inScope, now: new Date() })));
+  // Mobile client contract (NIRAPAD Native Applications Architecture §4, §9–§13).
+  route('GET', '/api/mobile/policy', 'public', () => {
+    store.data.mobileMinimumVersions ??= {
+      androidField: '1.0.0',
+      androidCitizen: '1.0.0',
+      iosField: '1.0.0',
+      iosCitizen: '1.0.0',
+    };
+    const configuredMinimum = /^\d+\.\d+\.\d+$/.test(process.env.NIRAPAD_MINIMUM_APP_VERSION || '')
+      ? process.env.NIRAPAD_MINIMUM_APP_VERSION
+      : null;
+    return {
+      phase: '0',
+      shadowMode: true,
+      dispatchEnabled: false,
+      minimumVersions: Object.fromEntries(Object.entries(store.data.mobileMinimumVersions)
+        .map(([app, version]) => [app, configuredMinimum ?? version])),
+      minimumSupportedAppVersion: configuredMinimum,
+      push: { enabled: false, securityNotices: false, alerts: false },
+      passkeys: { requiredForPrivilegedRoles: true, biometricMaterialReceived: false },
+    };
+  });
+  route('POST', '/api/mobile/devices', 'auth', ({ user, body, req }) => {
+    const platform = String(body.platform || '');
+    const app = String(body.app || '');
+    const deviceId = String(body.deviceId || '');
+    const version = String(body.version || '');
+    if (!['android', 'ios', 'ipados'].includes(platform)) throw httpErr(400, 'platform must be android, ios or ipados');
+    if (!['field', 'citizen', 'operations'].includes(app)) throw httpErr(400, 'app must be field, citizen or operations');
+    if (!/^[A-Za-z0-9_-]{8,80}$/.test(deviceId)) throw httpErr(400, 'deviceId must contain 8 to 80 safe characters');
+    if (!/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(version)) throw httpErr(400, 'version must be a semantic version');
+    store.data.mobileDevices ??= [];
+    const nowAt = now();
+    const device = {
+      id: deviceId,
+      userId: user.id,
+      platform,
+      app,
+      version,
+      attestation: body.attestation === true ? 'reported' : 'none',
+      registeredAt: nowAt,
+      lastSeenAt: nowAt,
+      revokedAt: null,
+      pushNoticeEnabled: body.pushNoticeEnabled === true,
+    };
+    const at = store.data.mobileDevices.findIndex((d) => d.userId === user.id && d.id === deviceId);
+    if (at >= 0) store.data.mobileDevices[at] = { ...store.data.mobileDevices[at], ...device };
+    else store.data.mobileDevices.push(device);
+    store.audit(user.email, 'mobile.device.register', { deviceId, platform, app, version });
+    store.save();
+    return { device: { id: deviceId, platform, app, version, revokedAt: null } };
+  });
+  route('DELETE', '/api/mobile/devices/:deviceId', 'auth', ({ user, params }) => {
+    store.data.mobileDevices ??= [];
+    const d = store.data.mobileDevices.find((x) => x.userId === user.id && x.id === params.deviceId);
+    if (!d) throw httpErr(404, 'device not found');
+    d.revokedAt = now();
+    d.lastSeenAt = d.revokedAt;
+    store.audit(user.email, 'mobile.device.revoke', { deviceId: d.id, platform: d.platform, app: d.app });
+    store.save();
+    return { ok: true, deviceId: d.id, revokedAt: d.revokedAt };
+  });
+  route('POST', '/api/mobile/evidence/upload-url', 'field:submit', ({ user, body }) => {
+    const hash = String(body.sha256 || '').toLowerCase();
+    if (!/^[a-f0-9]{64}$/.test(hash)) throw httpErr(400, 'sha256 must be 64 hexadecimal characters');
+    const mime = String(body.mime || '');
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(mime)) throw httpErr(400, 'mime must be jpeg, png or webp');
+    const size = Number(body.size);
+    if (!Number.isInteger(size) || size < 1 || size > 150 * 1024 * 1024) throw httpErr(400, 'size must be from 1 byte to 150 MB');
+    const r2 = r2FromEnv(process.env);
+    if (!r2) throw httpErr(503, 'evidence object storage is not configured');
+    const key = `evidence/${user.id}/${hash}`;
+    const signed = presignPutHash(r2, key, hash, mime);
+    store.audit(user.email, 'mobile.evidence.url', { sha256: hash, size, mime });
+    store.save();
+    return { uploadUrl: signed.url, headers: signed.headers, objectKey: key, sha256: hash, expiresInSeconds: 900 };
+  });
+  route('POST', '/api/mobile/sync', 'field:submit', fieldRoute(({ user, body }) =>
+    applySyncBatch(store, user, body, { inScope, now: new Date() })));
   route('GET', '/api/field/submissions', 'field:review', ({ user }) => ({
     submissions: (store.data.fieldSubmissions ?? []).filter((s) => inScope(user, { district: s.district })).slice().reverse(),
   }));
@@ -3427,6 +3506,31 @@ export function createApp(opts = {}) {
     if (!match) {
       const other = routes.some((r) => r.re.test(apiPath));
       throw httpErr(other ? 405 : 404, other ? 'method not allowed' : 'no such endpoint');
+    }
+    const mobileApp = String(req.headers['x-nirapad-app'] || '').trim().toLowerCase();
+    const mobileVersion = String(req.headers['x-nirapad-app-version'] || '').trim();
+    if (mobileApp && mobileVersion) {
+      const minimums = store.data.mobileMinimumVersions ?? {};
+      const minimumKey = ({
+        'android-field': 'androidField',
+        'android-citizen': 'androidCitizen',
+        'ios-field': 'iosField',
+        'ios-citizen': 'iosCitizen',
+        'ipados-field': 'iosField',
+        'ipados-citizen': 'iosCitizen',
+      })[mobileApp];
+      const configuredMinimum = /^\d+\.\d+\.\d+$/.test(process.env.NIRAPAD_MINIMUM_APP_VERSION || '')
+        ? process.env.NIRAPAD_MINIMUM_APP_VERSION
+        : null;
+      const minimum = configuredMinimum ?? (minimumKey ? minimums[minimumKey] : null);
+      if (minimum && /^\d+\.\d+\.\d+$/.test(mobileVersion) && /^\d+\.\d+\.\d+$/.test(minimum)) {
+        const parts = (v) => v.split('.').map(Number);
+        const actual = parts(mobileVersion);
+        const required = parts(minimum);
+        const outdated = actual[0] !== required[0] ? actual[0] < required[0] :
+          actual[1] !== required[1] ? actual[1] < required[1] : actual[2] < required[2];
+        if (outdated) throw Object.assign(httpErr(426, 'update this app before continuing'), { code: 'upgrade_required', details: { minimumVersion: minimum } });
+      }
     }
     if (req.method !== 'GET' && req.headers['x-requested-with'] !== 'nirapad') {
       throw httpErr(403, 'missing request header (CSRF protection)');

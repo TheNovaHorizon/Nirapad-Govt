@@ -39,7 +39,7 @@ test('the Gradle wrapper is a version the Android Gradle plugin in use accepts (
   assert.ok(v, 'the wrapper names a Gradle distribution');
   const [major, minor] = [Number(v[1]), Number(v[2])];
   assert.ok(major > 8 || (major === 8 && minor >= 9), `Gradle ${major}.${minor} is too old for AGP 8.7`);
-  assert.match(read('android/build.gradle.kts'), /8\.7\.3/);
+  assert.match(read('android/build.gradle.kts'), /8\.9\.1/);
 });
 
 test('release signing reads its secrets from the environment only, never from the repository', () => {
@@ -72,6 +72,17 @@ test('native shells use secure browser configuration and do not permit arbitrary
   const iosKeys = read('ios/NIRAPAD/Info.plist.keys.xml');
   assert.match(iosKeys, /NSAllowsArbitraryLoadsInWebContent<\/key>\s*<false\/>/);
   assert.match(iosKeys, /NSAllowsLocalNetworking<\/key>\s*<false\/>/);
+});
+
+test('the native portfolios expose Field, Citizen and restricted Operations entry points', () => {
+  const android = read('android/app/src/main/java/in/nirapad/app/NirapadNativeAppActivity.kt');
+  assert.match(android, /R\.string\.field_app/);
+  assert.match(android, /R\.string\.citizen_app/);
+  assert.match(android, /R\.string\.operations_app/);
+  const ios = read('ios/NIRAPAD/NativeAppPortfolio.swift');
+  assert.match(ios, /NIRAPAD Field/);
+  assert.match(ios, /NIRAPAD Citizen/);
+  assert.match(ios, /NIRAPAD Operations/);
 });
 
 test('every native XML and plist file is well formed', { skip: spawnSync('xmllint', ['--version']).status !== 0 && 'xmllint is not installed' }, () => {

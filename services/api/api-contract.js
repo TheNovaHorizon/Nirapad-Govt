@@ -21,6 +21,7 @@ export function openapiDocument(routes, { title = 'NIRAPAD API', version = '0.3.
         404: { description: 'Not found in your scope' },
         409: { description: 'Conflict with current state' },
         412: { description: 'Unit changed since it was read (If-Match)' },
+        426: { description: 'Client app version is below the supported minimum' },
         429: { description: 'Too many attempts' },
       },
     };
@@ -42,6 +43,7 @@ export const ERROR_CODES = {
   409: 'conflict',
   412: 'precondition_failed',
   422: 'unprocessable',
+  426: 'upgrade_required',
   429: 'rate_limited',
 };
 
