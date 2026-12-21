@@ -1,3 +1,8 @@
+use aes_gcm::{
+    Aes256Gcm, Nonce,
+    aead::{Aead, KeyInit},
+};
+use rand::{RngCore, rngs::OsRng};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -12,6 +17,12 @@ pub struct OutboxEnvelope {
     pub idempotency_key: String,
     pub payload_json: String,
     pub payload_sha256: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, uniffi::Record)]
+pub struct SealedPayload {
+    pub nonce: Vec<u8>,
+    pub ciphertext: Vec<u8>,
 }
 
 #[uniffi::export]
@@ -49,6 +60,37 @@ pub fn create_outbox_envelope(
 #[uniffi::export]
 pub fn media_sha256(bytes: Vec<u8>) -> String {
     hex::encode(Sha256::digest(bytes))
+}
+
+#[uniffi::export]
+pub fn seal_payload(key: Vec<u8>, plaintext: Vec<u8>) -> Result<SealedPayload, String> {
+    let cipher = Aes256Gcm::new_from_slice(&key)
+        .map_err(|_| "encryption key must contain exactly 32 bytes".to_owned())?;
+    let mut nonce = [0_u8; 12];
+    OsRng.fill_bytes(&mut nonce);
+    let ciphertext = cipher
+        .encrypt(Nonce::from_slice(&nonce), plaintext.as_ref())
+        .map_err(|_| "payload encryption failed".to_owned())?;
+    Ok(SealedPayload {
+        nonce: nonce.to_vec(),
+        ciphertext,
+    })
+}
+
+#[uniffi::export]
+pub fn open_payload(
+    key: Vec<u8>,
+    nonce: Vec<u8>,
+    ciphertext: Vec<u8>,
+) -> Result<Vec<u8>, String> {
+    let cipher = Aes256Gcm::new_from_slice(&key)
+        .map_err(|_| "encryption key must contain exactly 32 bytes".to_owned())?;
+    let nonce: [u8; 12] = nonce
+        .try_into()
+        .map_err(|_| "encryption nonce must contain exactly 12 bytes".to_owned())?;
+    cipher
+        .decrypt(Nonce::from_slice(&nonce), ciphertext.as_ref())
+        .map_err(|_| "payload authentication failed".to_owned())
 }
 
 fn validate_id(name: &str, value: &str) -> Result<(), String> {
@@ -98,6 +140,19 @@ mod tests {
             )
             .is_err()
         );
+    }
+
+    #[test]
+    fn authenticated_encryption_round_trips_and_rejects_tampering() {
+        let key = vec![7; 32];
+        let sealed = seal_payload(key.clone(), b"offline evidence".to_vec()).unwrap();
+        assert_eq!(
+            open_payload(key.clone(), sealed.nonce.clone(), sealed.ciphertext.clone()).unwrap(),
+            b"offline evidence"
+        );
+        let mut tampered = sealed.ciphertext;
+        tampered[0] ^= 1;
+        assert!(open_payload(key, sealed.nonce, tampered).is_err());
     }
 }
 

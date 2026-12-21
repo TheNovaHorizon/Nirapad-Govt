@@ -27,10 +27,10 @@ impl Component {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct Weights {
-    pub version: String,
-    pub components: BTreeMap<Component, f64>,
+    version: String,
+    components: BTreeMap<Component, f64>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -60,6 +60,22 @@ pub enum IndexError {
 }
 
 impl Weights {
+    pub fn new(
+        version: impl Into<String>,
+        components: BTreeMap<Component, f64>,
+    ) -> Result<Self, IndexError> {
+        let weights = Self {
+            version: version.into(),
+            components,
+        };
+        weights.validate()?;
+        Ok(weights)
+    }
+
+    pub fn version(&self) -> &str {
+        &self.version
+    }
+
     pub fn validate(&self) -> Result<(), IndexError> {
         let mut total = 0.0;
         for component in Component::ALL {
@@ -112,7 +128,6 @@ pub fn compute_index(
     }
 
     let mut weighted_sum = 0.0;
-    let mut available_weight = 0.0;
     for component in &present {
         let raw = accepted[component];
         let normalized = if component.is_inverted() {
@@ -122,10 +137,6 @@ pub fn compute_index(
         };
         let weight = weights.components[component];
         weighted_sum += weight * normalized;
-        available_weight += weight;
-    }
-    if available_weight <= f64::EPSILON {
-        return Err(IndexError::WeightsDoNotSumToOne);
     }
 
     Ok(IndexResult {
@@ -134,7 +145,7 @@ pub fn compute_index(
         } else {
             IndexStatus::Partial
         },
-        value: Some(round(weighted_sum / available_weight, 1)),
+        value: Some(round(weighted_sum, 1)),
         coverage: round(coverage, 2),
         present,
         missing,
@@ -148,11 +159,16 @@ fn round(value: f64, decimals: i32) -> f64 {
 }
 
 pub fn complete_weights(version: impl Into<String>) -> Weights {
-    let each = 1.0 / Component::ALL.len() as f64;
-    Weights {
-        version: version.into(),
-        components: Component::ALL.into_iter().map(|c| (c, each)).collect(),
-    }
+    let weights = [
+        (Component::ServiceAccess, 0.20),
+        (Component::HazardExposure, 0.20),
+        (Component::EnvironmentalQuality, 0.15),
+        (Component::AgriculturalStability, 0.15),
+        (Component::UrbanEnvironment, 0.15),
+        (Component::ClimateVulnerability, 0.15),
+    ];
+    Weights::new(version, weights.into_iter().collect())
+        .expect("the versioned seed weights sum to one")
 }
 
 pub fn missing_components(values: &BTreeSet<Component>) -> Vec<Component> {
@@ -181,7 +197,7 @@ mod tests {
     }
 
     #[test]
-    fn partial_index_normalizes_inverted_components_and_available_weights() {
+    fn partial_index_preserves_missing_weight_and_inverts_hazard_components() {
         let weights = complete_weights("v1");
         let values = Component::ALL
             .into_iter()
@@ -198,7 +214,7 @@ mod tests {
 
         let result = compute_index(&values, &weights).unwrap();
         assert_eq!(result.status, IndexStatus::Partial);
-        assert_eq!(result.value, Some(65.0));
+        assert_eq!(result.value, Some(46.0));
         assert_eq!(result.coverage, 0.67);
     }
 
@@ -211,6 +227,15 @@ mod tests {
         assert_eq!(
             compute_index(&values, &complete_weights("v1")).unwrap_err(),
             IndexError::InvalidComponentValue(Component::ServiceAccess)
+        );
+    }
+
+    #[test]
+    fn validated_weight_constructor_rejects_non_unit_totals() {
+        let weights = Component::ALL.into_iter().map(|component| (component, 0.1)).collect();
+        assert_eq!(
+            Weights::new("invalid", weights).unwrap_err(),
+            IndexError::WeightsDoNotSumToOne
         );
     }
 }

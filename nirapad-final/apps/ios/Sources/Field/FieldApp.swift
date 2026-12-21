@@ -1,5 +1,14 @@
 import SwiftUI
 
+@main
+struct NirapadFieldApp: App {
+    var body: some Scene {
+        WindowGroup {
+            FieldRootView()
+        }
+    }
+}
+
 @MainActor
 struct FieldRootView: View {
     var body: some View {

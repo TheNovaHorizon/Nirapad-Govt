@@ -7,8 +7,11 @@ GRANT SELECT, INSERT, UPDATE ON geographic_units, datasets, dataset_versions,
     ingestion_sources, ingestion_source_approvals, observations, index_weights,
     indicators, alerts, alert_transitions, change_requests, change_events,
     change_approvals, alert_approvals, field_devices, field_submissions,
+    field_reviews,
     citizen_recommendations, jobs, worker_leases, processing_manifests,
     transactional_outbox, report_requests, audit_checkpoints TO nirapad_app;
+GRANT SELECT, INSERT ON recommendation_reviews TO nirapad_app;
+GRANT SELECT, INSERT ON report_artifacts TO nirapad_app;
 GRANT SELECT, INSERT ON audit_entries TO nirapad_app;
 GRANT SELECT, UPDATE ON audit_head TO nirapad_app;
 

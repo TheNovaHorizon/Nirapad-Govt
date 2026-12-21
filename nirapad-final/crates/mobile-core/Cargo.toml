@@ -9,6 +9,8 @@ crate-type = ["cdylib", "staticlib", "lib"]
 
 [dependencies]
 hex.workspace = true
+aes-gcm.workspace = true
+rand.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

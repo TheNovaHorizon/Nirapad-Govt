@@ -27,8 +27,14 @@ interface OutboxDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun enqueue(row: OutboxRow)
 
-    @Query("SELECT * FROM offline_outbox ORDER BY createdAtEpochMs")
+    @Query("SELECT * FROM offline_outbox WHERE syncState = 'pending' ORDER BY createdAtEpochMs")
     suspend fun pending(): List<OutboxRow>
+
+    @Query("SELECT * FROM offline_outbox WHERE syncState = 'conflict' ORDER BY createdAtEpochMs")
+    suspend fun conflicts(): List<OutboxRow>
+
+    @Query("UPDATE offline_outbox SET syncState = :syncState WHERE clientId = :clientId")
+    suspend fun updateSyncState(clientId: String, syncState: String)
 
     @Query("DELETE FROM offline_outbox WHERE clientId = :clientId")
     suspend fun remove(clientId: String)

@@ -12,3 +12,17 @@ pipeline service uses its restricted `PIPELINE_DATABASE_URL` pool and a
 kept in quarantine. Do not enable production pipelines until source-specific
 validation, review, and governed publication have been implemented.
 
+`submit_csv.py` is a standard-library client for this route. Store its
+`NIRAPAD_PIPELINE_BEARER_TOKEN` in the deployment secret manager, then run:
+
+```sh
+python submit_csv.py --api-origin https://api.example --source-id rainfall \
+  --version-id 00000000-0000-4000-8000-000000000001 --csv rainfall.csv
+python -m unittest -v test_submit_csv.py
+```
+
+CSV values are submitted as strings; type conversion and schema validation
+remain server-side work. Each request is capped at 1,000 rows and 4 MiB. A
+failed batch is reported explicitly; successful prior batches remain
+quarantined and are not rolled back across requests.
+

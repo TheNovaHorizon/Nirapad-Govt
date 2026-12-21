@@ -43,6 +43,17 @@ impl AlarmConfig {
             && self.dwell_down_minutes >= 0
     }
 
+    pub fn seed_alarm_config() -> AlarmConfig {
+        AlarmConfig {
+            watch: 70.5,
+            warning: 71.2,
+            emergency: 71.8,
+            hysteresis: 0.1,
+            dwell_up_minutes: 60,
+            dwell_down_minutes: 180,
+        }
+    }
+
     fn threshold(&self, level: AlertLevel) -> f64 {
         match level {
             AlertLevel::Normal => f64::NEG_INFINITY,
@@ -63,6 +74,10 @@ impl AlarmConfig {
             AlertLevel::Normal
         }
     }
+}
+
+pub fn seed_alarm_config() -> AlarmConfig {
+    AlarmConfig::seed_alarm_config()
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -207,6 +222,23 @@ mod tests {
         let result = evaluate_alarm(&state, Some(2.9), 0, &config()).unwrap();
         assert_eq!(result.next.level, AlertLevel::Warning);
         assert_eq!(result.next.candidate, None);
+    }
+
+    #[test]
+    fn seed_thresholds_match_the_phase_zero_contract() {
+        let config = seed_alarm_config();
+        assert!(config.validate());
+        assert_eq!(
+            (
+                config.watch,
+                config.warning,
+                config.emergency,
+                config.hysteresis,
+                config.dwell_up_minutes,
+                config.dwell_down_minutes,
+            ),
+            (70.5, 71.2, 71.8, 0.1, 60, 180)
+        );
     }
 }
 
